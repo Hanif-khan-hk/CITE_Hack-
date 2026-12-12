@@ -2,7 +2,9 @@ import axios from 'axios';
 
 // Live site never falls back to localhost: if VITE_API_URL is missing, use the deployed backend.
 const LIVE_API = 'https://cite-hack-api.vercel.app/api';
-export const BASE_URL = import.meta.env.VITE_API_URL
+// Tolerates a mis-pasted value like 'VITE_API_URL = https://...': keep only a real http(s) URL.
+const ENV_URL = (String(import.meta.env.VITE_API_URL || '').match(/https?:\/\/\S+/) || [''])[0].replace(/\/+$/, '');
+export const BASE_URL = ENV_URL
   || (['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:5050/api' : LIVE_API);
 
 const api = axios.create({ baseURL: BASE_URL, timeout: 15000 });
