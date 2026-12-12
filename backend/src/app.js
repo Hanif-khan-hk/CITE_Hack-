@@ -8,6 +8,7 @@ app.use(cors());
 app.use(express.json());
 
 const fees = require('./routes/fees');
+app.get('/', (req, res) => res.json({ name: 'University Chaos API', health: '/api/health', docs: 'See API.md in the repo' }));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/fees', fees.router);

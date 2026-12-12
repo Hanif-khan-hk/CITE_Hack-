@@ -63,7 +63,7 @@ Create `frontend/vercel.json` so page refresh on /student/... works with react-r
 ```json
 { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
 ```
-Vercel project: Root Directory `frontend`, Framework Vite, env `VITE_API_URL=<backend-url>/api` (see PROGRESS.md for the live backend URL).
+Vercel project: Root Directory `frontend`, Framework Vite, env `VITE_API_URL=https://cite-hack-api.vercel.app/api` (live backend).
 
 ## 6b. Until backend is ready
 Backend URL may not work for the first ~30 min. Build pages with dummy data matching API.md shapes, then swap to `api.get(...)`.
