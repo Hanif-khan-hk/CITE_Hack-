@@ -22,10 +22,10 @@ Folders: `backend/` (B) · `frontend/` (F) · `backend/tests/` + docs (T)
 ---
 
 ## Backend — Member 1 (B)
-- [ ] **B1** `backend/` Express app, CORS, JSON, `.env` (PORT, JWT_SECRET), SQLite connection, schema for all tables (users, courses, registrations, challans, registrationWindows, exams, examAttempts, results, notifications). Indexes on rollNumber, challanNumber, course code.
-- [ ] **B2** `npm run seed` → 10 students (2 unpaid, 1 defaulter flag), 1 admin, 1 teacher, 8+ courses (2 with 3–5 seats), 1 open registration window, 6 exams in date sheet (1 deliberate clash), 1 MCQ exam with 10 questions open for a short window. Passwords hashed with bcrypt. Print accounts at the end.
-- [ ] **B3** Auth: `POST /api/auth/login` (roll number or email), `GET /api/auth/me`, middleware `auth` + `requireRole('admin')`. Rate limit on login.
-- [ ] **B4** Fees: my-challan, pay (idempotent: `UPDATE ... WHERE status='generated'`, double click = no duplicate), verify (public), admin list + filter + reject.
+- [x] **B1** `backend/` Express app, CORS, JSON, `.env` (PORT, JWT_SECRET), SQLite connection, schema for all tables (users, courses, registrations, challans, registrationWindows, exams, examAttempts, results, notifications). Indexes on rollNumber, challanNumber, course code.
+- [x] **B2** `npm run seed` → 10 students (2 unpaid, 1 defaulter flag), 1 admin, 1 teacher, 8+ courses (2 with 3–5 seats), 1 open registration window, 6 exams in date sheet (1 deliberate clash), 1 MCQ exam with 10 questions open for a short window. Passwords hashed with bcrypt. Print accounts at the end.
+- [x] **B3** Auth: `POST /api/auth/login` (roll number or email), `GET /api/auth/me`, middleware `auth` + `requireRole('admin')`. Rate limit on login.
+- [x] **B4** Fees: my-challan, pay (idempotent: `UPDATE ... WHERE status='generated'`, double click = no duplicate), verify (public), admin list + filter + reject.
 - [ ] **B5** Registration (most marks): check window open, fee paid, not duplicate, credit limit 18, then atomic seat update `UPDATE courses SET enrolledCount=enrolledCount+1 WHERE id=? AND enrolledCount<totalSeats` inside a transaction. Full → waitlist. Drop → promote first waitlisted. Clear error messages. Rate limit + staggered slots by roll number.
 - [ ] **B6** Exams: admin create (clash check: same room overlap OR same-semester students overlap), datesheet publish, revised flag + notifications, my datesheet (only registered courses, "blocked: fee unpaid"), start (server stores startedAt, returns questions WITHOUT answers), save answers, submit (reject after deadline, auto-grade).
 - [ ] **B7** Results: generated from graded attempts, publish per exam, my results, GPA/CGPA weighted by credit hours, admin per-course stats + CSV export.

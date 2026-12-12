@@ -1,23 +1,33 @@
 # PROGRESS / HANDOFF
 
-> For anyone (or any new Claude session) continuing: read this file first, then TASKS.md and API.md.
+> For anyone (or any new Claude session) continuing: read this file first, then TASKS.md, API.md, FRONTEND.md, QA.md.
 > Update this file after every meaningful push: what's done, what's next, known bugs.
 
 ## Context
-- Hackathon: CITE 2026 Web Competition — "University Chaos" (Smart Registration & Fee Portal). Full spec: `CITE_2026_Web_Competition.pdf` (on team laptop, D:\Desktop).
-- Team: 3 members — Backend (B), Frontend (F), Tester (T). Time: 2 hours.
-- Stack decided: React+Vite+Tailwind / Node+Express / SQLite (better-sqlite3) / JWT / Jest+Supertest.
+- Hackathon: CITE 2026 Web Competition — "University Chaos" (Smart Registration & Fee Portal). Full spec PDF: D:\Desktop\CITE_2026_Web_Competition.pdf
+- Team: Backend (repo owner, working with Claude), Frontend, Tester. Time: 2 hours.
+- Stack: React+Vite+Tailwind / Node+Express / SQLite (better-sqlite3) / JWT / Jest+Supertest.
 - Push directly to `main`. No AI co-author lines in commits.
 
-## Status
-| Date/Time | Who | Done |
-|---|---|---|
-| 2026-12-12 | Claude | Repo docs: TASKS.md (task split), API.md (contract), PROGRESS.md, folder skeleton |
+## Backend run
+```
+cd backend && npm install && npm run seed && npm run dev   # http://localhost:5000/api/health
+```
+Files: src/db.js (schema), src/seed.js, src/middleware.js (auth, requireRole, limiter, pager, grade, toCsv), src/routes/*.js, src/app.js
 
-## Next up
-- B: start B1 (backend setup + schema)
-- F: start F1 (Vite + Tailwind + router)
-- T: start T1 (test plan + Jest setup in backend/tests)
+## Status
+| Who | Done |
+|---|---|
+| Claude | TASKS.md, API.md, FRONTEND.md, QA.md, skeleton |
+| Backend | B1 schema, B2 seed, B3 auth (login/me, rate limit), B4 fees (my-challan, idempotent pay, verify, admin list/reject) — smoke tested |
+
+## Next up (backend)
+- B5 registration (atomic seat update + waitlist + drop promotion + slot check) → routes/registrations.js, GET /courses with 5s cache
+- B6 exams + datesheet, B7 results/CGPA, B8 admin, B9 loadtest script
+
+## Notes
+- Seed: FA23-BCS-008 has a future slot (demo of staggered slots). CS-498 = 3 seats, CS-499 = 5 seats. Students 001–008 pre-registered in CS-301/302/303 (10 cr).
+- Date sheet clash in seed: CS-305 & CS-306 both in room A-103 on same day overlapping.
 
 ## Known bugs / blockers
 - none yet
