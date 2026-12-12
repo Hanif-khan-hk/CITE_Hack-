@@ -68,3 +68,4 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 
 - UI/UX round 2: page transitions (staggered rise), semester journey stepper on student dashboard, animated CGPA ring + credits bar, count-up stats (admin too), seat strips green/amber/red.
 - Live DB reseeded 2026-12-12; 20 screenshots in screenshots/ (generated from live site). Remaining: Team ID -> node scripts/make-zip.js <TeamID>.
+- Automated tests: backend/tests/api.test.js (node:test, no deps), npm test → 7/7 pass on throwaway PGlite.

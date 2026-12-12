@@ -10,7 +10,7 @@
     "dev": "node --watch src/server.js",
     "seed": "node src/seed.js",
     "loadtest": "node scripts/loadtest.js",
-    "test": "jest --runInBand"
+    "test": "node --test tests/api.test.js"
   },
   "keywords": [],
   "author": "",

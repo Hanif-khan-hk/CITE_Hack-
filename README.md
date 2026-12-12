@@ -70,6 +70,7 @@ With the API running:
 
 ```bash
 cd backend
+npm test                    # 7 API tests on a throwaway DB: 22 fake-challan cases, CGPA, unpaid block, triple-click pay, 30→5 seat race, 403/401, ledger chain
 npm run loadtest            # 50 simultaneous registrations at a fresh 5-seat course
 npm run loadtest -- 200 5   # 200 requests, 5 seats
 ```
