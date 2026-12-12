@@ -39,7 +39,7 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 - Deploy as soon as a first working version exists, then redeploy after each feature — do not leave it for the end.
 - Plan: 2 Vercel projects from this repo. Backend: root `backend` (api/index.js + vercel.json), env DATABASE_URL, JWT_SECRET. Frontend: root `frontend`, env VITE_API_URL=<backend-url>/api. DB: Supabase (run `npm run seed` locally once against it).
 - LIVE BACKEND: https://cite-hack-api.vercel.app/api  (auto-deploys on push to main; health: /api/health; live load test PASS 5/5)
-- Frontend env: VITE_API_URL=https://cite-hack-api.vercel.app/api
+- LIVE FRONTEND: https://cite-hack.vercel.app  (Vercel project root `frontend`, env VITE_API_URL=https://cite-hack-api.vercel.app/api, auto-deploys on push)
 - Supabase project ref pzxnwqcvysaljlcokuzx (region ap-southeast-1, pooler 6543) — DB seeded. DATABASE_URL lives only in backend/.env (share privately with team, never commit).
 
 ## Notes
