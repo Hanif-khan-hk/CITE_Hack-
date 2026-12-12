@@ -17,7 +17,7 @@ admin.get('/stats', async (req, res) => {
       (SELECT COUNT(*)::int FROM registrations r JOIN users u ON u.id = r.student_id WHERE r.created_at >= date_trunc('day', now()) AND r.status <> 'dropped' AND u.roll_number NOT LIKE 'LOAD-%') AS registrations_today,
       (SELECT COUNT(*)::int FROM registrations WHERE status = 'waitlisted') AS waitlisted`);
   const nearlyFullCourses = await q(`SELECT id, code, title, total_seats, enrolled_count, (total_seats - enrolled_count) AS remaining_seats FROM courses
-    WHERE offered AND total_seats > 0 AND enrolled_count >= total_seats * 0.8 AND code NOT LIKE 'RACE-%' ORDER BY (total_seats - enrolled_count), code LIMIT 8`);
+    WHERE offered AND total_seats > 0 AND (enrolled_count >= total_seats * 0.8 OR (enrolled_count > 0 AND total_seats - enrolled_count <= 2)) AND code NOT LIKE 'RACE-%' ORDER BY (total_seats - enrolled_count), code LIMIT 8`);
   const window = await windowView();
   res.json({ ...s, nearlyFullCourses, window });
 });

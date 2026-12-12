@@ -100,7 +100,7 @@ export default function AdminDashboard() {
         <Stat label="Students" value={s.totalStudents} hint="active this semester" />
         <Stat label="Challans paid" value={`${s.challansPaid}`} hint={`${paidPct}% paid · ${s.challansUnpaid} unpaid`} tone="ok" />
         <Stat label="Registrations today" value={s.registrationsToday} hint={`${s.waitlisted} on waitlists`} />
-        <Stat label="Courses nearly full" value={s.nearlyFullCourses.length} hint="≥ 80% seats taken" tone="signal" />
+        <Stat label="Courses nearly full" value={s.nearlyFullCourses.length} hint="≥ 80% taken or ≤ 2 seats left" tone="signal" />
       </div>
 
       <div className="mt-6"><RaceRoom /></div>
