@@ -20,7 +20,7 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 | Who | Done |
 |---|---|
 | Claude | TASKS.md, API.md, FRONTEND.md, QA.md, skeleton |
-| Backend | Switched SQLite -> Supabase Postgres (not yet run against a real DB). B1 schema, B2 seed, B3 auth (login/me, rate limit), B4 fees (my-challan, idempotent pay, verify, admin list/reject) — smoke tested |
+| Backend | Supabase Postgres connected + seeded from dataset (5s). Verified: 22/22 challan verify cases, CGPA 200/200 vs expected_cgpa, triple-click pay = 1 payment. B1 schema, B2 seed, B3 auth (login/me, rate limit), B4 fees (my-challan, idempotent pay, verify, admin list/reject) — smoke tested |
 
 ## Next up (backend)
 - B5 registration (atomic seat update + waitlist + drop promotion + slot check) → routes/registrations.js, GET /courses with 5s cache
@@ -29,7 +29,7 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 ## DEPLOY EARLY (team decision)
 - Deploy as soon as a first working version exists, then redeploy after each feature — do not leave it for the end.
 - Plan: 2 Vercel projects from this repo. Backend: root `backend` (api/index.js + vercel.json), env DATABASE_URL, JWT_SECRET. Frontend: root `frontend`, env VITE_API_URL=<backend-url>/api. DB: Supabase (run `npm run seed` locally once against it).
-- Status: NOT deployed yet. Put live URLs here once deployed.
+- Status: Supabase project ref pzxnwqcvysaljlcokuzx (region ap-southeast-1, pooler 6543) — DB seeded. Vercel NOT deployed yet. DATABASE_URL lives only in backend/.env (share privately with team, never commit).
 
 ## Notes
 - DATA: official dataset (Desktop UniversityChaos_Dataset.zip) copied to backend/data/*.json; seed.js loads it (bulk json_to_recordset inserts). Accounts + scenarios: backend/data/README.md, FRONTEND.md §7.
