@@ -7,6 +7,7 @@
 - Hackathon: CITE 2026 Web Competition — "University Chaos" (Smart Registration & Fee Portal). Full spec: PROBLEM.md (text) + docs/CITE_2026_Web_Competition.pdf
 - Team: Backend (repo owner, working with Claude), Frontend, Tester. Time: 2 hours.
 - Stack: React+Vite+Tailwind / Node+Express / PostgreSQL on Supabase (pg) / JWT / Jest+Supertest. Hosting: Vercel.
+- Repo: https://github.com/Hanif-khan-hk/CITE_Hack- (moved from OHKcodes). Teammates: `git remote set-url origin https://github.com/Hanif-khan-hk/CITE_Hack-`
 - Push directly to `main`. No AI co-author lines in commits.
 
 ## Backend run
