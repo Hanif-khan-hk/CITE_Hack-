@@ -1,8 +1,9 @@
 const express = require('express');
 const cors = require('cors');
-require('./db');
+
 
 const app = express();
+app.set('trust proxy', 1); // correct client IP behind Vercel for rate limiting
 app.use(cors());
 app.use(express.json());
 

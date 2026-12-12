@@ -1,6 +1,7 @@
 # TASKS — University Chaos (CITE 2026)
 
-**Stack:** React (Vite) + Tailwind | Node + Express | SQLite (better-sqlite3) | JWT | Jest + Supertest
+**Stack:** React (Vite) + Tailwind | Node + Express | PostgreSQL on Supabase (pg) | JWT | Jest + Supertest
+**Deploy:** Vercel (frontend + backend as 2 projects) · DB: Supabase
 **Ports:** backend `http://localhost:5000`, frontend `http://localhost:5173`
 **Guides:** [FRONTEND.md](FRONTEND.md) · [QA.md](QA.md) · demo accounts are listed in FRONTEND.md section 7
 **API contract:** see [API.md](API.md) — frontend & backend MUST follow it. Change it only after telling the team.

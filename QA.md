@@ -8,8 +8,9 @@ You own: `backend/tests/`, `README.md`, `screenshots/`, final ZIP. `git pull` of
 backend/
   src/app.js        exports the Express app (no listen)
   src/server.js     app.listen(PORT)
-  src/db.js         SQLite, file from process.env.DB_FILE (default ./data.db)
-  src/seed.js       exports seed(); `npm run seed` runs it
+  src/db.js         Postgres pool (Supabase) from process.env.DATABASE_URL — exports { q, one, tx, pool }
+  src/schema.sql    tables (snake_case columns, API returns camelCase)
+  src/seed.js       exports async seed() (drops + recreates schema); `npm run seed`
   scripts/loadtest.js   `npm run loadtest` (server must be running)
   tests/*.test.js   ← YOUR files
 ```
@@ -23,14 +24,15 @@ npm install -D jest supertest
 ```
 In `package.json` scripts: `"test": "jest --runInBand"`.
 
-Every test file starts like this (fresh in-memory DB per file):
+Tests run against the Supabase DB in `backend/.env` (ask backend member for DATABASE_URL — never commit it). Each file re-seeds, so run with --runInBand. Every test file starts like this:
 ```js
-process.env.DB_FILE = ':memory:';
+require('dotenv').config();
 process.env.JWT_SECRET = 'test';
 const request = require('supertest');
 const app = require('../src/app');
 const { seed } = require('../src/seed');
-beforeAll(() => seed());
+beforeAll(() => seed(), 30000);
+afterAll(() => require('../src/db').pool.end());
 const login = async (id, pw) => (await request(app).post('/api/auth/login').send({ identifier: id, password: pw })).body.token;
 ```
 

@@ -1,56 +1,37 @@
 require('dotenv').config({ quiet: true });
-const Database = require('better-sqlite3');
+const { Pool, types } = require('pg');
 
-const db = new Database(process.env.DB_FILE || './data.db');
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+types.setTypeParser(1700, Number); // NUMERIC -> number
+types.setTypeParser(1082, (v) => v); // DATE -> 'YYYY-MM-DD' string
 
-db.exec(`
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY, name TEXT NOT NULL, rollNumber TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL,
-  passwordHash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('student','admin','teacher')),
-  semester INTEGER, department TEXT, isDefaulter INTEGER DEFAULT 0, slotStart TEXT
-);
-CREATE TABLE IF NOT EXISTS courses (
-  id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL, title TEXT NOT NULL, creditHours INTEGER NOT NULL,
-  semester INTEGER NOT NULL, department TEXT, totalSeats INTEGER NOT NULL, enrolledCount INTEGER NOT NULL DEFAULT 0,
-  teacherId INTEGER REFERENCES users(id),
-  CHECK (enrolledCount >= 0 AND enrolledCount <= totalSeats)
-);
-CREATE TABLE IF NOT EXISTS registrations (
-  id INTEGER PRIMARY KEY, studentId INTEGER NOT NULL REFERENCES users(id), courseId INTEGER NOT NULL REFERENCES courses(id),
-  status TEXT NOT NULL CHECK(status IN ('registered','waitlisted','dropped')), createdAt TEXT NOT NULL
-);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_reg_active ON registrations(studentId, courseId) WHERE status <> 'dropped';
-CREATE INDEX IF NOT EXISTS ix_reg_course ON registrations(courseId, status, id);
-CREATE TABLE IF NOT EXISTS challans (
-  id INTEGER PRIMARY KEY, challanNumber TEXT UNIQUE NOT NULL, studentId INTEGER NOT NULL REFERENCES users(id),
-  semester INTEGER NOT NULL, amount INTEGER NOT NULL, dueDate TEXT NOT NULL,
-  status TEXT NOT NULL CHECK(status IN ('generated','paid','rejected')), paidAt TEXT, verificationCode TEXT
-);
-CREATE INDEX IF NOT EXISTS ix_challan_student ON challans(studentId);
-CREATE TABLE IF NOT EXISTS registrationWindows (
-  id INTEGER PRIMARY KEY, semester INTEGER NOT NULL, startTime TEXT NOT NULL, endTime TEXT NOT NULL, isOpen INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS exams (
-  id INTEGER PRIMARY KEY, courseId INTEGER NOT NULL REFERENCES courses(id), title TEXT NOT NULL,
-  type TEXT NOT NULL CHECK(type IN ('midterm','final')), date TEXT NOT NULL, startTime TEXT NOT NULL,
-  durationMinutes INTEGER NOT NULL, room TEXT NOT NULL, totalMarks INTEGER NOT NULL,
-  questions TEXT NOT NULL DEFAULT '[]', opensAt TEXT, closesAt TEXT,
-  isDateSheetPublished INTEGER NOT NULL DEFAULT 0, isResultPublished INTEGER NOT NULL DEFAULT 0, revised INTEGER NOT NULL DEFAULT 0
-);
-CREATE TABLE IF NOT EXISTS examAttempts (
-  id INTEGER PRIMARY KEY, examId INTEGER NOT NULL REFERENCES exams(id), studentId INTEGER NOT NULL REFERENCES users(id),
-  answers TEXT NOT NULL DEFAULT '[]', startedAt TEXT NOT NULL, deadline TEXT NOT NULL, submittedAt TEXT, score INTEGER,
-  status TEXT NOT NULL CHECK(status IN ('in_progress','submitted','auto_submitted')), UNIQUE(examId, studentId)
-);
-CREATE TABLE IF NOT EXISTS results (
-  id INTEGER PRIMARY KEY, examId INTEGER NOT NULL REFERENCES exams(id), studentId INTEGER NOT NULL REFERENCES users(id),
-  marks REAL NOT NULL, grade TEXT, semester INTEGER NOT NULL, publishedAt TEXT, UNIQUE(examId, studentId)
-);
-CREATE TABLE IF NOT EXISTS notifications (
-  id INTEGER PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id), message TEXT NOT NULL, createdAt TEXT NOT NULL, isRead INTEGER DEFAULT 0
-);
-`);
+// Supabase: use the pooler connection string (Transaction mode, port 6543) for Vercel/serverless.
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL?.includes('localhost') ? false : { rejectUnauthorized: false },
+  max: Number(process.env.DB_POOL_MAX || 5),
+});
 
-module.exports = db;
+const camel = (s) => s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+const mapRow = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [camel(k), v]));
+
+// q(sql, params) -> rows (camelCase). one(...) -> first row or undefined.
+const q = async (sql, params = [], client = pool) => (await client.query(sql, params)).rows.map(mapRow);
+const one = async (sql, params, client) => (await q(sql, params, client))[0];
+
+// Transaction helper: tx(async (c) => { await q(sql, params, c) ... })
+async function tx(fn) {
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    const out = await fn(c);
+    await c.query('COMMIT');
+    return out;
+  } catch (e) {
+    await c.query('ROLLBACK');
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
+module.exports = { pool, q, one, tx };
