@@ -11,9 +11,41 @@ Every team got the same brief. QueueZero focuses on the three things that actual
 | Fastest internet wins seats | Seats are taken by a single atomic SQL update, with a waitlist and automatic promotion | **Race room** on the admin dashboard fires 50 simultaneous requests at a 5-seat course, live: always **5 / 50** |
 | Fake fee challans | Every paid challan has a unique number and a server-issued verification code (new payments get an **HMAC signature** of challan number, roll number, amount and payment time; dataset challans keep their official codes). The challan has a **QR code** that opens the verifier | `/verify` (public): GENUINE_PAID / INVALID_CODE / UNPAID / REJECTED / NOT_FOUND — passes all 22 dataset test cases |
 | Records quietly edited | Payments and seat changes go into a **hash-chained ledger**. Editing any old row breaks the chain | Admin → **Fraud ledger** ("Chain intact") |
-| Server crashes at 9:00 | Staggered slots, a 5 s course cache, rate limits, pagination, indexes and a **live seat feed (SSE)**, so students stop refreshing | Live seat ticker on every page, plus the slot countdown on the student dashboard |
+| Server crashes at 9:00 | Staggered slots, a 5 s course cache, rate limits, pagination, indexes and a **live seat feed** (SSE where the server can stream, 4 s polling of one cached endpoint on Vercel), so students stop refreshing | Live seat ticker on every page, plus the slot countdown on the student dashboard |
 
 **Live demo:** frontend https://cite-hack.vercel.app · API https://cite-hack-api.vercel.app/api (health: `/api/health`) · database: Supabase PostgreSQL.
+
+---
+
+## How we solved the brief
+
+**1. Unfair seats (fastest internet wins)** · `routes/registrations.js` → `POST /api/registrations`
+- The seat is taken in **one statement**: `UPDATE courses SET enrolled_count = enrolled_count + 1 WHERE id = $1 AND enrolled_count < total_seats`. The database serialises these, so a 5-seat course gives exactly 5 seats. (Read-then-write lets two students both see "1 seat left".)
+- Safety nets in `schema.sql`: `CHECK (enrolled_count <= total_seats)` and a partial unique index so a double-click can't register the same student twice.
+- **Waitlist:** a full course offers a queue. When someone drops, the first eligible student is promoted **in the same transaction** and gets an Inbox message.
+- **Proof:** `npm run loadtest` prints `SUCCEEDED: 5 of 50`. The **Race room** on the admin dashboard runs it live. `npm test` also asserts 30 → 5.
+
+**2. Registered without paying** · `eligibility()` in `registrations.js`, exam checks in `exams.js`
+- Before any seat: window open → slot started → challan paid (`402 FEE_UNPAID`) → not a defaulter → course offered for the student's semester → 18-credit limit (`Credit limit exceeded: you have 16 credit hours, X adds 3`).
+- Each failure has its own message, and the same fee rule blocks exams ("Exam entry blocked" on the date sheet). All checks run on the server, so calling the API directly does not get around them.
+
+**3. Fake fee challans** · `services.js` (`challanCode`), `routes/fees.js`
+- **Server-issued verification code:** every new payment gets an HMAC-signed code (challan number, roll number, amount, semester, payment time) generated on the server and stored with the challan. A forged paper challan cannot know it, and the public **Verify** page checks the code against university records. All 22 official test cases pass.
+- **Public `/verify`:** GENUINE_PAID / UNPAID / REJECTED / INVALID_CODE / NOT_FOUND. The QR code on each paid challan opens it already filled in.
+- **No double payment:** one conditional update (`WHERE status = 'generated'`), so double-clicks and refreshes pay once and see one code.
+- **Fraud ledger:** every payment, rejection, seat change and window change is chained to the previous entry with SHA-256. Admin → Fraud ledger re-checks the chain and shows where it broke if a past row was edited.
+
+**4. Server crashes at 9:00** · see [section 4](#4-load-handling-techniques-used-7): staggered slots, 5 s course cache, rate limits, pagination, indexes, lean responses and the live seat feed.
+
+| Other required module | Where | How |
+|---|---|---|
+| Login and roles | `routes/auth.js`, `middleware.js` | bcrypt passwords, JWT, role check on every admin route (403), a 403 page for students typing admin URLs |
+| Date sheet and clash check | `routes/exams.js` | rejects room or student overlaps, publishing blocked until clashes are fixed, edits after publishing mark the exam REVISED and notify students |
+| Online exam | `exams.js`, `TakeExam.jsx` | start time and deadline stored on the server (refresh-proof), autosave, auto-submit at 00:00, late submissions rejected, correct answers never sent to the browser |
+| Results and CGPA | `routes/results.js` | credit-weighted GPA, CGPA recomputed on every view (matches `expected_cgpa.json`), students see only their own results, admin stats and CSV |
+| Admin dashboard | `routes/admin.js` | stats, course add/edit, per-semester window open/close, registration lists with CSV, student search, Race room, Fraud ledger |
+
+**In one line:** every team builds the same pages, but QueueZero lets judges *watch* each fix work: **5 / 50** in the Race room, **INVALID_CODE** on the verify page, and **Chain intact** in the fraud ledger.
 
 ---
 
@@ -110,7 +142,7 @@ Each student's own row is locked (`SELECT … FOR UPDATE`) while their request r
 4. **Course-list cache** for 5 seconds per (semester, page, search). The cache is cleared whenever a seat changes. The `X-Cache: HIT/MISS` header shows it working.
 5. **Rate limiting** on login, portal sign-in, pay, register (per user) and challan verification.
 6. **Lightweight responses**: the course list sends only the fields the page renders.
-7. **Loading, retry and error states** on every page, plus a **live seat feed** (Server-Sent Events) so students don't hammer refresh.
+7. **Loading, retry and error states** on every page, plus a **live seat feed** so students don't hammer refresh: Server-Sent Events where the server can stream, and on Vercel a 4 s poll of one 2 s-cached endpoint (paused in background tabs). One shared connection per tab, however many components show seats.
 
 ## 5. Grading scale (also shown on the Results page)
 
