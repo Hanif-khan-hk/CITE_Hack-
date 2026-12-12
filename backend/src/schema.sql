@@ -54,8 +54,8 @@ CREATE TABLE exam_attempts (
 
 CREATE TABLE results (
   id SERIAL PRIMARY KEY, exam_id INT REFERENCES exams(id), -- NULL for imported past-semester history
-  student_id INT NOT NULL REFERENCES users(id), course_id INT NOT NULL REFERENCES courses(id),
-  marks NUMERIC NOT NULL, total_marks NUMERIC NOT NULL, grade TEXT, grade_points NUMERIC, semester INT NOT NULL,
+  student_id INT NOT NULL REFERENCES users(id), course_id INT REFERENCES courses(id), -- set for imported history; exam results use exams.course_id
+  marks NUMERIC NOT NULL, total_marks NUMERIC, grade TEXT, grade_points NUMERIC, semester INT NOT NULL,
   is_published BOOLEAN NOT NULL DEFAULT FALSE, published_at TIMESTAMPTZ, UNIQUE (exam_id, student_id)
 );
 CREATE INDEX ix_results_student ON results (student_id, semester);

@@ -28,8 +28,8 @@ Folders: `backend/` (B) · `frontend/` (F) · `backend/tests/` + docs (T)
 - [x] **B3** Auth: `POST /api/auth/login` (roll number or email), `GET /api/auth/me`, middleware `auth` + `requireRole('admin')`. Rate limit on login.
 - [x] **B4** Fees: my-challan, pay (idempotent: `UPDATE ... WHERE status='generated'`, double click = no duplicate), verify (public), admin list + filter + reject.
 - [x] **B5** Registration (most marks): check window open, fee paid, not duplicate, credit limit 18, then atomic seat update `UPDATE courses SET enrolledCount=enrolledCount+1 WHERE id=? AND enrolledCount<totalSeats` inside a transaction. Full → waitlist. Drop → promote first waitlisted. Clear error messages. Rate limit + staggered slots by roll number.
-- [ ] **B6** Exams: admin create (clash check: same room overlap OR same-semester students overlap), datesheet publish, revised flag + notifications, my datesheet (only registered courses, "blocked: fee unpaid"), start (server stores startedAt, returns questions WITHOUT answers), save answers, submit (reject after deadline, auto-grade).
-- [ ] **B7** Results: generated from graded attempts, publish per exam, my results, GPA/CGPA weighted by credit hours, admin per-course stats + CSV export.
+- [x] **B6** Exams: admin create (clash check: same room overlap OR same-semester students overlap), datesheet publish, revised flag + notifications, my datesheet (only registered courses, "blocked: fee unpaid"), start (server stores startedAt, returns questions WITHOUT answers), save answers, submit (reject after deadline, auto-grade).
+- [x] **B7** Results: generated from graded attempts, publish per exam, my results, GPA/CGPA weighted by credit hours, admin per-course stats + CSV export.
 - [ ] **B8** Admin: stats, courses CRUD + pagination, window open/close, registrations per course + CSV, student search.
 - [ ] **B9** Load: course-list cache (5s), pagination, lightweight responses, `npm run loadtest` script (50 concurrent registers on a 5-seat course → prints exactly 5).
 

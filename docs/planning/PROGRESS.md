@@ -32,6 +32,12 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 - Verified after merge (Supabase): loadtest 5/50 PASS, verify 22/22, CGPA sample 21/21, all registration edge cases, quiz start w/o answer key, tomorrow quiz blocked, datesheet publish blocked by 2 clashes, results Daniyal 3.68, frontend build OK.
 - Known: SSE /courses/live will not stream on Vercel serverless (frontend should fall back to polling).
 
+## B6/B7 verified 2026-12-12 (local + Supabase)
+- Date sheet: clashing exam rejected (409), hidden until publish, publish blocked by dataset clashes until fixed, personalised + sorted, unpaid → feeBlocked, edit after publish → revised + in-app notification.
+- Online exam: answer key never sent, unregistered/unpaid/not-open blocked, autosave per answer, refresh keeps deadline + answers, submit auto-graded, double submit 409, second attempt blocked, late submit 403 + auto_submitted with autosaved answers.
+- Results: hidden until publish, then shown with grade; GPA/CGPA recomputed; admin per-exam stats.
+- Fixed: results.course_id/total_marks nullable (exam results failed to save — CRLF had blocked the earlier schema edit); exam answer input validation (400 instead of 500).
+
 ## Next up (backend)
 - B6 exams + datesheet, B7 results/CGPA, B8 admin (stats, courses CRUD, window toggle, CSV, student search), B9 remaining (indexes done, cache done, loadtest done)
 

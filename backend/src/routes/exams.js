@@ -117,6 +117,7 @@ exams.post('/:id/start', auth, requireRole('student'), async (req, res) => {
 // Autosave each answer as the student goes
 exams.patch('/:id/answers', auth, requireRole('student'), async (req, res) => {
   const { questionId, option } = req.body || {};
+  if (!Number.isInteger(Number(questionId)) || !Number.isInteger(Number(option))) return res.status(400).json({ error: 'Send { questionId, option } as integers' });
   const a = await one(`UPDATE exam_attempts SET answers = answers || jsonb_build_object($1::text, $2::int)
     WHERE exam_id = $3 AND student_id = $4 AND status = 'in_progress' AND deadline > now() RETURNING id`,
   [String(questionId), Number(option), Number(req.params.id) || 0, req.user.id]);
@@ -138,7 +139,8 @@ exams.post('/:id/submit', auth, requireRole('student'), async (req, res) => {
     // Merge final answers sent with the submit (only valid question ids)
     const ids = new Set(exam.questions.map((x) => String(x.id)));
     const answers = { ...attempt.answers };
-    for (const [k, v] of Object.entries(req.body?.answers || {})) if (ids.has(String(k))) answers[k] = Number(v);
+    const sent = req.body?.answers && typeof req.body.answers === 'object' && !Array.isArray(req.body.answers) ? req.body.answers : {};
+    for (const [k, v] of Object.entries(sent)) if (ids.has(String(k)) && Number.isInteger(Number(v))) answers[k] = Number(v);
     const done = await finalize({ ...attempt, answers }, exam, req.body?.auto ? 'auto_submitted' : 'submitted', c);
     await c.query('UPDATE exam_attempts SET answers = $1 WHERE id = $2', [JSON.stringify(answers), attempt.id]);
     return [200, { score: Number(done.score), totalMarks: exam.totalMarks, status: done.status, message: 'Submitted. Your result will appear once the admin publishes it.' }];
