@@ -42,6 +42,11 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 - Stats, courses (pagination, search, add, duplicate code 409, seats cannot go below enrolled), students search (name/roll), challans filter/paginate/reject, registrations per course JSON + CSV, results CSV, ledger integrity OK, student -> admin 403.
 - Fixed: registration window is now per semester (GET/PATCH ?semester / body.semester, response has all[] with openNow; opening a window whose dates passed extends it 7 days); admin UI shows Sem 2/4/6/8 tabs. Stats nearly-full and admin course list show offered courses only (?all=1 for catalog).
 
+## Submission prep 2026-12-12
+- README finalised (live URLs, dataset accounts/grading/edge cases, Vercel limitations, ZIP section). Root .env.example updated.
+- `node scripts/make-zip.js <TeamID>` builds TeamID_UniversityChaos.zip from committed files (blocks .env/node_modules). Dataset seed verified on embedded PGlite too (no DATABASE_URL): 6.5 s, CGPA OK.
+- TODO (QA): 8+ screenshots into screenshots/, commit, then run the ZIP script.
+
 ## Next up (backend)
 - B6 exams + datesheet, B7 results/CGPA, B8 admin (stats, courses CRUD, window toggle, CSV, student search), B9 remaining (indexes done, cache done, loadtest done)
 
