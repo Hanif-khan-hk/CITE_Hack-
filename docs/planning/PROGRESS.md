@@ -38,6 +38,10 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 - Results: hidden until publish, then shown with grade; GPA/CGPA recomputed; admin per-exam stats.
 - Fixed: results.course_id/total_marks nullable (exam results failed to save — CRLF had blocked the earlier schema edit); exam answer input validation (400 instead of 500).
 
+## B8 verified 2026-12-12
+- Stats, courses (pagination, search, add, duplicate code 409, seats cannot go below enrolled), students search (name/roll), challans filter/paginate/reject, registrations per course JSON + CSV, results CSV, ledger integrity OK, student -> admin 403.
+- Fixed: registration window is now per semester (GET/PATCH ?semester / body.semester, response has all[] with openNow; opening a window whose dates passed extends it 7 days); admin UI shows Sem 2/4/6/8 tabs. Stats nearly-full and admin course list show offered courses only (?all=1 for catalog).
+
 ## Next up (backend)
 - B6 exams + datesheet, B7 results/CGPA, B8 admin (stats, courses CRUD, window toggle, CSV, student search), B9 remaining (indexes done, cache done, loadtest done)
 

@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { q, one, tx } = require('../db');
 const { auth, requireRole, pager, toCsv, sign } = require('../middleware');
-const { verifyLedger, broadcastSeats, challanCode } = require('../services');
+const { verifyLedger, broadcastSeats, challanCode, ledger } = require('../services');
 const { clearCourseCache } = require('./registrations');
 
 admin.use(auth, requireRole('admin'));
@@ -17,16 +17,17 @@ admin.get('/stats', async (req, res) => {
       (SELECT COUNT(*)::int FROM registrations r JOIN users u ON u.id = r.student_id WHERE r.created_at >= date_trunc('day', now()) AND r.status <> 'dropped' AND u.roll_number NOT LIKE 'LOAD-%') AS registrations_today,
       (SELECT COUNT(*)::int FROM registrations WHERE status = 'waitlisted') AS waitlisted`);
   const nearlyFullCourses = await q(`SELECT id, code, title, total_seats, enrolled_count, (total_seats - enrolled_count) AS remaining_seats FROM courses
-    WHERE enrolled_count >= total_seats * 0.8 AND code NOT LIKE 'RACE-%' ORDER BY (total_seats - enrolled_count), code LIMIT 8`);
-  const window = await one('SELECT * FROM registration_windows WHERE semester <> 9 ORDER BY id DESC LIMIT 1');
+    WHERE offered AND total_seats > 0 AND enrolled_count >= total_seats * 0.8 AND code NOT LIKE 'RACE-%' ORDER BY (total_seats - enrolled_count), code LIMIT 8`);
+  const window = await windowView();
   res.json({ ...s, nearlyFullCourses, window });
 });
 
 // ---- Courses ----
 admin.get('/courses', async (req, res) => {
   const { page, limit, offset } = pager(req.query);
-  const args = []; let w = '';
-  if (req.query.search) { args.push(`%${req.query.search}%`); w = 'WHERE code ILIKE $1 OR title ILIKE $1'; }
+  // Offered-this-term courses only (dataset catalog-only history courses are hidden; ?all=1 shows them)
+  const args = []; let w = req.query.all ? '' : 'WHERE offered';
+  if (req.query.search) { args.push(`%${req.query.search}%`); w += (w ? ' AND' : 'WHERE') + ' (code ILIKE $1 OR title ILIKE $1)'; }
   const total = (await one(`SELECT COUNT(*)::int n FROM courses ${w}`, args)).n;
   const items = await q(`SELECT id, code, title, credit_hours, semester, department, total_seats, enrolled_count,
       (SELECT COUNT(*)::int FROM registrations r WHERE r.course_id = courses.id AND r.status = 'waitlisted') AS waitlist_count
@@ -73,14 +74,30 @@ admin.patch('/courses/:id', async (req, res) => {
 });
 
 // ---- Registration window ----
-admin.get('/window', async (req, res) => res.json(await one('SELECT * FROM registration_windows WHERE semester <> 9 ORDER BY id DESC LIMIT 1') || null));
+// One registration window per semester (dataset). ?semester= / body.semester picks it; default = first semester.
+// Response = the selected window + `all` (every semester's status) so the UI can switch between them.
+const windowView = async (semester) => {
+  const all = await q('SELECT * FROM registration_windows WHERE semester <> 9 ORDER BY semester');
+  const now = Date.now();
+  const withOpen = all.map((w) => ({ ...w, openNow: w.isOpen && now >= new Date(w.startTime) && now <= new Date(w.endTime) }));
+  const sel = withOpen.find((w) => w.semester === Number(semester)) || withOpen[0];
+  return sel ? { ...sel, all: withOpen } : null;
+};
+admin.get('/window', async (req, res) => res.json(await windowView(req.query.semester)));
 admin.patch('/window', async (req, res) => {
   const b = req.body || {};
-  const cur = await one('SELECT * FROM registration_windows WHERE semester <> 9 ORDER BY id DESC LIMIT 1');
+  const cur = await windowView(b.semester);
   if (!cur) return res.status(404).json({ error: 'No registration window configured' });
-  const w = await one(`UPDATE registration_windows SET is_open = $1, start_time = $2, end_time = $3 WHERE id = $4 RETURNING *`,
-    [b.isOpen ?? cur.isOpen, b.startTime || cur.startTime, b.endTime || cur.endTime, cur.id]);
-  res.json({ ...w, message: w.isOpen ? 'Registration window is OPEN' : 'Registration window is CLOSED' });
+  let start = b.startTime || cur.startTime;
+  let end = b.endTime || cur.endTime;
+  // Opening a window whose dates already passed: extend it so "Open" really lets students register
+  if (b.isOpen === true && !b.endTime && new Date(end) < new Date()) { end = new Date(Date.now() + 7 * 86400000).toISOString(); }
+  if (b.isOpen === true && !b.startTime && new Date(start) > new Date()) { start = new Date().toISOString(); }
+  if (new Date(end) <= new Date(start)) return res.status(400).json({ error: 'Closing time must be after opening time' });
+  await q(`UPDATE registration_windows SET is_open = $1, start_time = $2, end_time = $3 WHERE id = $4`, [b.isOpen ?? cur.isOpen, start, end, cur.id]);
+  const w = await windowView(cur.semester);
+  ledger('window.update', { semester: w.semester, isOpen: w.isOpen }, req.user.id);
+  res.json({ ...w, message: `Semester ${w.semester} registration is ${w.openNow ? 'OPEN' : 'CLOSED'}` });
 });
 
 // ---- Registrations per course (JSON or CSV) ----
