@@ -30,7 +30,7 @@ export default function Login() {
     api.get('/auth/portal-accounts').then(({ data }) => setAccounts(data)).catch(() => setAccounts({ enabled: false, students: [], offline: true }));
   }, [params]);
 
-  if (user) return <Navigate to={user.role === 'admin' ? '/admin' : '/student'} replace />;
+  if (user && !params.get('switch')) return <Navigate to={user.role === 'admin' ? '/admin' : '/student'} replace />;
 
   const go = async (key, fn) => {
     setBusy(key); setError('');
