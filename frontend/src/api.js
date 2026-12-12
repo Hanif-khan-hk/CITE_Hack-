@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-export const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050/api';
+// Live site never falls back to localhost: if VITE_API_URL is missing, use the deployed backend.
+const LIVE_API = 'https://cite-hack-api.vercel.app/api';
+export const BASE_URL = import.meta.env.VITE_API_URL
+  || (['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:5050/api' : LIVE_API);
 
 const api = axios.create({ baseURL: BASE_URL, timeout: 15000 });
 
@@ -21,7 +24,7 @@ api.interceptors.response.use(
       if (window.location.pathname !== '/login') window.location.href = '/login?expired=1';
     }
     error.message = error.response?.data?.error
-      || (error.code === 'ECONNABORTED' ? 'The server is taking too long. Please retry.' : 'Cannot reach the server. Check your connection and retry.');
+      || (error.code === 'ECONNABORTED' ? 'The server is taking too long. Please retry.' : `Cannot reach the server (${BASE_URL}). Check your connection and retry.`);
     error.code2 = error.response?.data?.code;
     error.data = error.response?.data;
     return Promise.reject(error);
