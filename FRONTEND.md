@@ -1,0 +1,73 @@
+# FRONTEND GUIDE (Member 2)
+
+Read first: [API.md](API.md) (all endpoints + response shapes) and your tasks F1–F9 in [TASKS.md](TASKS.md).
+Work ONLY inside `frontend/`. `git pull` often — backend pushes routes as they finish.
+
+## 1. Setup (run once)
+```bash
+cd frontend
+npm create vite@latest . -- --template react     # choose "Ignore files and continue" if asked
+npm install
+npm install react-router-dom axios react-hot-toast
+npm install -D tailwindcss @tailwindcss/vite
+```
+`vite.config.js`: `import tailwindcss from '@tailwindcss/vite'` and add `tailwindcss()` to plugins.
+`src/index.css`: replace content with `@import "tailwindcss";`
+Run: `npm run dev` → http://localhost:5173
+
+## 2. Folder structure
+```
+src/
+  api.js              axios instance (below)
+  context/AuthContext.jsx   { user, token, login(), logout() } — token in localStorage
+  components/         Layout.jsx (navbar + sidebar, mobile menu), ProtectedRoute.jsx, Spinner.jsx, ErrorBox.jsx
+  pages/public/       Login.jsx, VerifyChallan.jsx, AccessDenied.jsx
+  pages/student/      Dashboard, Fee, Registration, MyCourses, DateSheet, TakeExam, Results
+  pages/admin/        AdminDashboard, Courses, Challans, WindowReports, Exams, PublishResults
+```
+
+## 3. api.js
+```js
+import axios from 'axios';
+const api = axios.create({ baseURL: 'http://localhost:5000/api' });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+api.interceptors.response.use(r => r, e => {
+  if (e.response?.status === 401) { localStorage.clear(); location.href = '/login'; }
+  e.message = e.response?.data?.error || 'Server not reachable, please retry';
+  return Promise.reject(e);
+});
+export default api;
+```
+Every error from backend is `{ error: "message" }` → show it with `toast.error(e.message)`.
+
+## 4. Routes
+| Path | Page | Access |
+|---|---|---|
+| /login, /verify | Login, VerifyChallan | public |
+| /student, /student/fee, /student/register, /student/courses, /student/datesheet, /student/exam/:id, /student/results | student pages | role student |
+| /admin, /admin/courses, /admin/challans, /admin/window, /admin/exams, /admin/results | admin pages | role admin |
+| /denied | AccessDenied | any |
+
+`ProtectedRoute role="admin"`: no token → `/login`; wrong role → `/denied`. After login redirect by `user.role`.
+
+## 5. Rules that judges check
+- Every page: loading spinner, empty state, friendly error (never blank page).
+- Disable buttons while request is running (Pay, Register) — prevents double click.
+- Take Exam: timer = `deadline - now` from server response (not local start). Save each answer with `PATCH /exams/:id/answers`. On refresh call `/start` again — it returns the same attempt + saved answers. Auto-submit at 0.
+- Date sheet: `window.print()` button; show "Revised" badge; red banner if `feeBlocked`.
+- Results: show grading scale table (from API `scale`).
+- Mobile: test at 375px width.
+
+## 6. Until backend is ready
+Backend URL may not work for the first ~30 min. Build pages with dummy data matching API.md shapes, then swap to `api.get(...)`.
+
+## 7. Demo accounts (created by backend seed)
+| Role | Login (rollNumber or email) | Password |
+|---|---|---|
+| Admin | `ADMIN-01` / admin@uni.edu | admin123 |
+| Teacher | `TCH-01` | teacher123 |
+| Student (paid) | `FA23-BCS-001` … `FA23-BCS-008` | student123 |
+| Student (unpaid) | `FA23-BCS-009`, `FA23-BCS-010` (010 = defaulter) | student123 |
+
+## 8. Prompt for your AI assistant
+> I am the frontend dev in a hackathon. Read FRONTEND.md, API.md and TASKS.md in this repo. Build the React app in `frontend/` following them exactly. Do tasks F1→F9 in order, commit and push to main after each task, and tick the box in TASKS.md.

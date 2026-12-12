@@ -2,6 +2,7 @@
 
 **Stack:** React (Vite) + Tailwind | Node + Express | SQLite (better-sqlite3) | JWT | Jest + Supertest
 **Ports:** backend `http://localhost:5000`, frontend `http://localhost:5173`
+**Guides:** [FRONTEND.md](FRONTEND.md) · [QA.md](QA.md) · demo accounts are listed in FRONTEND.md section 7
 **API contract:** see [API.md](API.md) — frontend & backend MUST follow it. Change it only after telling the team.
 **Workflow:** `git pull` before starting, commit small, push often. Tick boxes `[x]` in this file when done.
 
