@@ -19,13 +19,13 @@ List endpoints accept `?page=1&limit=20` and return `{ items: [], total, page }`
 | PATCH | /admin/challans/:id/reject | – | challan |
 
 ## Courses & Registration
-| GET | /courses | `?page=&search=` | list of `{ id, code, title, creditHours, totalSeats, remainingSeats }` |
+| GET | /courses | `?page=&limit=&search=` | `{ items:[{ id, code, title, creditHours, semester, totalSeats, enrolledCount, remainingSeats }], total, page }` (student sees own semester; cached 5s) |
 |---|---|---|---|
-| POST | /registrations | `{ courseId }` | `{ status: "registered" \| "waitlisted", registration }` |
-| DELETE | /registrations/:id | – | `{ ok:true, promoted: studentId\|null }` |
-| GET | /registrations/my | – | `{ items:[{id, course, status, waitlistPosition}], totalCredits, slot }` |
+| POST | /registrations | `{ courseId, joinWaitlist? }` | 201 `{ status: "registered" \| "waitlisted", registration, remainingSeats, waitlistPosition, message }` |
+| DELETE | /registrations/:id | – | `{ ok:true, promoted: studentId\|null, message }` (first waitlisted student gets the seat + notification) |
+| GET | /registrations/my | – | `{ items:[{ id, status, courseId, code, title, creditHours, waitlistPosition }], totalCredits, maxCredits, slot:{start,end,open}, window:{semester,isOpen,opensAt,closesAt,open} }` |
 
-Error messages for register: `Fee unpaid`, `Course full`, `Registration window closed`, `Credit limit exceeded (18)`, `Already registered`, `Your slot starts at <time>`.
+Register/drop errors return `{ error, code }`: `FEE_UNPAID` 403, `DEFAULTER` 403, `WINDOW_CLOSED` 403, `SLOT_NOT_STARTED` 403 (+slotStart), `DUPLICATE` 409, `CREDIT_LIMIT` 400, `COURSE_FULL` 409 (+canWaitlist:true → resend with joinWaitlist:true). Show `error` text to the user.
 
 ## Exams
 | GET | /exams/datesheet/my | – | `{ published, feeBlocked, items:[{examId, course, type, date, startTime, durationMinutes, room, revised}] }` |

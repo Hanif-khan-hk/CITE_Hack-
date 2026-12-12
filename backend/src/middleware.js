@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 const SECRET = () => process.env.JWT_SECRET || 'dev_secret';
 
@@ -19,10 +19,12 @@ const requireRole = (...roles) => (req, res, next) =>
 
 const sign = (u) => jwt.sign({ id: u.id, role: u.role, semester: u.semester, rollNumber: u.rollNumber }, SECRET(), { expiresIn: '8h' });
 
-const limiter = (max, windowMs, keyByUser = false) => rateLimit({
+// keyBy: 'ip' (default), 'user' (logged-in user id) or 'login' (ip + identifier: stops brute force on one account)
+const limiter = (max, windowMs, keyBy = 'ip') => rateLimit({
   windowMs, max, standardHeaders: true, legacyHeaders: false,
   skip: () => process.env.NODE_ENV === 'test' || process.env.DISABLE_RATE_LIMIT === '1',
-  ...(keyByUser && { keyGenerator: (req) => `u${req.user?.id}` }),
+  keyGenerator: (req) => (keyBy === 'user' ? `u${req.user?.id}`
+    : keyBy === 'login' ? `${ipKeyGenerator(req.ip)}:${String(req.body?.identifier || '').toLowerCase()}` : ipKeyGenerator(req.ip)),
   message: { error: 'Too many requests, please wait a moment and retry' },
 });
 

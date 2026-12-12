@@ -21,10 +21,10 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 |---|---|
 | Claude | TASKS.md, API.md, FRONTEND.md, QA.md, skeleton |
 | Backend | Supabase Postgres connected + seeded from dataset (5s). Verified: 22/22 challan verify cases, CGPA 200/200 vs expected_cgpa, triple-click pay = 1 payment. B1 schema, B2 seed, B3 auth (login/me, rate limit), B4 fees (my-challan, idempotent pay, verify, admin list/reject) — smoke tested |
+| Backend | B5 registration done: atomic seat UPDATE, waitlist (joinWaitlist), drop → auto-promote + notification, slot/window/fee/defaulter/duplicate/credit checks, 5s course cache, per-user rate limit. Load test: `npm run loadtest` → Succeeded 5/5 of 50 (PASS). All dataset demo users tested (unpaid, race, duplicate, 17-credit, closed window, slot, waitlist promotion, triple click). |
 
 ## Next up (backend)
-- B5 registration (atomic seat update + waitlist + drop promotion + slot check) → routes/registrations.js, GET /courses with 5s cache
-- B6 exams + datesheet, B7 results/CGPA, B8 admin, B9 loadtest script
+- B6 exams + datesheet, B7 results/CGPA, B8 admin (stats, courses CRUD, window toggle, CSV, student search), B9 remaining (indexes done, cache done, loadtest done)
 
 ## DEPLOY EARLY (team decision)
 - Deploy as soon as a first working version exists, then redeploy after each feature — do not leave it for the end.
