@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* ───────────── QueueZero design tokens ─────────────
+   Paper + ink, one signal colour. Hard offset shadows instead of blur,
+   monospace for anything a human must read back (roll no, challan no, codes, seats). */
+@theme {
+  --color-paper: #f3efe6;
+  --color-card: #fffdf8;
+  --color-ink: #16140f;
+  --color-muted: #6b6558;
+  --color-hair: #d9d2c3;
+  --color-signal: #e8471c;
+  --color-signal-soft: #fde4da;
+  --color-ok: #1f7a4d;
+  --color-ok-soft: #dcf0e3;
+  --color-warn: #a86a00;
+  --color-warn-soft: #fbedc9;
+  --color-bad: #b42318;
+  --color-bad-soft: #fbe0dd;
+  --color-info: #2348b8;
+  --color-info-soft: #dfe6fb;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; background-image: radial-gradient(var(--color-hair) 1px, transparent 1px); background-size: 22px 22px; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  ::selection { background: var(--color-signal); color: #fff; }
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--color-signal); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+}
+
+@layer components {
+  .panel { background: var(--color-card); border: 2px solid var(--color-ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--color-ink); }
+  .panel-flat { background: var(--color-card); border: 1.5px solid var(--color-hair); border-radius: 6px; }
+  .kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+  .mono { font-family: var(--font-mono); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .55rem 1rem; font-weight: 600; font-size: .875rem;
+         border: 2px solid var(--color-ink); border-radius: 6px; background: var(--color-card); color: var(--color-ink);
+         box-shadow: 3px 3px 0 var(--color-ink); transition: transform .08s, box-shadow .08s; cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--color-ink); }
+  .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--color-ink); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .btn-signal { background: var(--color-signal); color: #fff; }
+  .btn-ink { background: var(--color-ink); color: var(--color-paper); box-shadow: 3px 3px 0 var(--color-signal); }
+  .btn-ink:hover:not(:disabled) { box-shadow: 4px 4px 0 var(--color-signal); }
+  .btn-sm { padding: .3rem .65rem; font-size: .8rem; box-shadow: 2px 2px 0 var(--color-ink); }
+  .btn-ghost { border-color: transparent; box-shadow: none; background: transparent; }
+  .btn-ghost:hover:not(:disabled) { box-shadow: none; transform: none; background: var(--color-paper); }
+
+  .field { width: 100%; padding: .6rem .75rem; border: 2px solid var(--color-ink); border-radius: 6px; background: #fff; font-size: .9rem; }
+  .field:focus { outline: none; box-shadow: 3px 3px 0 var(--color-signal); }
+  .label { display: block; margin-bottom: .3rem; font-size: .8rem; font-weight: 600; }
+
+  .tag { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .5rem; border-radius: 999px; border: 1.5px solid currentColor;
+         font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .tag-ok { color: var(--color-ok); background: var(--color-ok-soft); }
+  .tag-warn { color: var(--color-warn); background: var(--color-warn-soft); }
+  .tag-bad { color: var(--color-bad); background: var(--color-bad-soft); }
+  .tag-info { color: var(--color-info); background: var(--color-info-soft); }
+  .tag-mute { color: var(--color-muted); background: var(--color-paper); }
+  .tag-signal { color: var(--color-signal); background: var(--color-signal-soft); }
+
+  .tbl { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  .tbl th { text-align: left; padding: .6rem .75rem; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-muted); border-bottom: 2px solid var(--color-ink); white-space: nowrap; }
+  .tbl td { padding: .65rem .75rem; border-bottom: 1px dashed var(--color-hair); vertical-align: middle; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td.mono, .tbl td .mono { white-space: nowrap; }
+  .tbl tbody tr:hover { background: #faf6ec; }
+  .scroll-x { overflow-x: auto; }
+
+  /* Ticket (challan) with perforated stub */
+  .ticket { position: relative; background: var(--color-card); border: 2px solid var(--color-ink); border-radius: 8px; box-shadow: 5px 5px 0 var(--color-ink); }
+  .perf { border-left: 2px dashed var(--color-ink); position: relative; }
+  .perf::before, .perf::after { content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 999px; background: var(--color-paper); border: 2px solid var(--color-ink); }
+  .perf::before { top: -13px; clip-path: inset(50% 0 0 0); }
+  .perf::after { bottom: -13px; clip-path: inset(0 0 50% 0); }
+
+  .stamp { display: inline-block; padding: .4rem 1rem; border: 4px double currentColor; border-radius: 6px; font-family: var(--font-display); font-weight: 800;
+           font-size: 1.75rem; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-4deg); }
+
+  .flap { font-family: var(--font-mono); font-weight: 700; background: var(--color-ink); color: #ffd23f; border-radius: 4px; padding: .1rem .45rem; display: inline-block; min-width: 2.6ch; text-align: center; }
+  .flap-0 { color: var(--color-signal); }
+  .flash { animation: flash .9s ease-out; }
+}
+
+@keyframes flash { 0% { background: #ffd23f; } 100% { background: transparent; } }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker 40s linear infinite; }
+@keyframes pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.pop { animation: pop .25s ease-out both; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .panel, .ticket { box-shadow: none !important; }
+}

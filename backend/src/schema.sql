@@ -1,12 +1,13 @@
 -- University Chaos schema (PostgreSQL / Supabase). Column names are snake_case; the API returns camelCase.
-DROP TABLE IF EXISTS notifications, results, exam_attempts, exams, registration_windows, challans, registrations, courses, users CASCADE;
+DROP TABLE IF EXISTS audit_log, notifications, results, exam_attempts, exams, registration_windows, challans, registrations, courses, users CASCADE;
 
 CREATE TABLE users (
   id SERIAL PRIMARY KEY, name TEXT NOT NULL, roll_number TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK (role IN ('student','admin','teacher')),
   semester INT, department TEXT, is_defaulter BOOLEAN NOT NULL DEFAULT FALSE, slot_start TIMESTAMPTZ
 );
-CREATE INDEX ix_users_name ON users (name);
+CREATE INDEX ix_users_name ON users (lower(name));
+CREATE INDEX ix_users_role ON users (role, semester);
 
 CREATE TABLE courses (
   id SERIAL PRIMARY KEY, code TEXT UNIQUE NOT NULL, title TEXT NOT NULL, credit_hours INT NOT NULL,
@@ -30,6 +31,7 @@ CREATE TABLE challans (
   status TEXT NOT NULL CHECK (status IN ('generated','paid','rejected')), paid_at TIMESTAMPTZ, verification_code TEXT
 );
 CREATE INDEX ix_challans_student ON challans (student_id);
+CREATE INDEX ix_challans_status ON challans (status);
 
 CREATE TABLE registration_windows (
   id SERIAL PRIMARY KEY, semester INT NOT NULL, start_time TIMESTAMPTZ NOT NULL, end_time TIMESTAMPTZ NOT NULL, is_open BOOLEAN NOT NULL DEFAULT FALSE
@@ -54,6 +56,17 @@ CREATE TABLE results (
   marks NUMERIC NOT NULL, grade TEXT, semester INT NOT NULL, published_at TIMESTAMPTZ, UNIQUE (exam_id, student_id)
 );
 
+CREATE INDEX ix_exams_course ON exams (course_id);
+CREATE INDEX ix_results_student ON results (student_id);
+
 CREATE TABLE notifications (
-  id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id), message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), is_read BOOLEAN NOT NULL DEFAULT FALSE
+  id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id), kind TEXT NOT NULL DEFAULT 'info', message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), is_read BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE INDEX ix_notif_user ON notifications (user_id, id DESC);
+
+-- Append-only, hash-chained ledger of money and seat events. Each row stores the hash of the previous row,
+-- so editing or deleting any past row breaks the chain and /api/admin/ledger/verify reports it.
+CREATE TABLE audit_log (
+  id SERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), actor_id INT, action TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '{}', prev_hash TEXT NOT NULL, hash TEXT NOT NULL
 );

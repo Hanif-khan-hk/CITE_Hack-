@@ -34,15 +34,15 @@ Folders: `backend/` (B) · `frontend/` (F) · `backend/tests/` + docs (T)
 - [ ] **B9** Load: course-list cache (5s), pagination, lightweight responses, `npm run loadtest` script (50 concurrent registers on a 5-seat course → prints exactly 5).
 
 ## Frontend — Member 2 (F)
-- [ ] **F1** `frontend/` Vite + React + Tailwind + react-router. Axios instance with baseURL `http://localhost:5000/api` + JWT header. Layout with navbar/sidebar (responsive), toast for success/error.
-- [ ] **F2** Login page, AuthContext (token in localStorage), `ProtectedRoute` by role, Access Denied page, Logout.
-- [ ] **F3** Student Dashboard (fee status, slot, registered credits, notifications) + Fee & Challan page with Pay button (disable while loading, show verification code).
-- [ ] **F4** Public Verify Challan page (challan number + code → genuine/paid/unpaid/invalid).
-- [ ] **F5** Course Registration (remaining seats, Register / Join waitlist, error messages) + My Courses (drop, total credit hours, waitlist position).
-- [ ] **F6** My Date Sheet (sorted, printable via `window.print()`, Revised badge, fee-blocked banner) + Take Exam (countdown from server time, autosave each answer, auto-submit at 0, survives refresh).
-- [ ] **F7** My Results (per semester, grade, GPA, running CGPA, grading scale table).
-- [ ] **F8** Admin: Dashboard cards, Manage Courses, Challan Management (filter, reject), Registration Window & Reports (toggle, CSV), Manage Exams & Date Sheet (create, clash error, publish), Publish Results (stats + CSV).
-- [ ] **F9** Loading spinners, empty states, friendly error on server failure, mobile check.
+- [x] **F1** `frontend/` Vite + React + Tailwind + react-router. Axios instance with baseURL `http://localhost:5000/api` + JWT header. Layout with navbar/sidebar (responsive), toast for success/error.
+- [x] **F2** Login page, AuthContext (token in localStorage), `ProtectedRoute` by role, Access Denied page, Logout.
+- [x] **F3** Student Dashboard (fee status, slot, registered credits, notifications) + Fee & Challan page with Pay button (disable while loading, show verification code).
+- [x] **F4** Public Verify Challan page (challan number + code → genuine/paid/unpaid/invalid).
+- [x] **F5** Course Registration (remaining seats, Register / Join waitlist, error messages) + My Courses (drop, total credit hours, waitlist position).
+- [x] **F6** My Date Sheet (sorted, printable via `window.print()`, Revised badge, fee-blocked banner) + Take Exam (countdown from server time, autosave each answer, auto-submit at 0, survives refresh).
+- [x] **F7** My Results (per semester, grade, GPA, running CGPA, grading scale table).
+- [x] **F8** Admin: Dashboard cards, Manage Courses, Challan Management (filter, reject), Registration Window & Reports (toggle, CSV), Manage Exams & Date Sheet (create, clash error, publish), Publish Results (stats + CSV).
+- [x] **F9** Loading spinners, empty states, friendly error on server failure, mobile check.
 
 ## Testing / Docs — Member 3 (T)
 - [ ] **T1** Write `backend/tests/` with Jest + Supertest (`npm test` in backend). Until backend routes are ready, write tests from API.md.

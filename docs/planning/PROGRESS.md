@@ -21,6 +21,7 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 |---|---|
 | Claude | TASKS.md, API.md, FRONTEND.md, QA.md, skeleton |
 | Backend | Switched SQLite -> Supabase Postgres (not yet run against a real DB). B1 schema, B2 seed, B3 auth (login/me, rate limit), B4 fees (my-challan, idempotent pay, verify, admin list/reject) — smoke tested |
+| Frontend (Omamah) | Completed F1–F9 in `frontend/` (white/green/blue theme, all student/public/admin pages, native confirm dialogs, print stylesheet, CSV export, offline demo preview mode, Vercel SPA rewrite) |
 
 ## Next up (backend)
 - B5 registration (atomic seat update + waitlist + drop promotion + slot check) → routes/registrations.js, GET /courses with 5s cache

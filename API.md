@@ -1,6 +1,6 @@
 # API Contract
 
-Base URL `http://localhost:5000/api`. Auth header `Authorization: Bearer <token>`.
+Base URL `http://localhost:5050/api`. Auth header `Authorization: Bearer <token>`.
 Errors always return `{ "error": "Readable message" }` with a proper status (400/401/403/404/409/429).
 List endpoints accept `?page=1&limit=20` and return `{ items: [], total, page }`.
 
@@ -9,6 +9,8 @@ List endpoints accept `?page=1&limit=20` and return `{ items: [], total, page }`
 |---|---|---|---|
 | POST | /auth/login | `{ identifier, password }` (roll no or email) | `{ token, user:{id,name,rollNumber,role,semester} }` |
 | GET | /auth/me | – | `{ user }` |
+| GET | /auth/portal-accounts | – | `{ enabled, students[] }` demo personas |
+| POST | /auth/portal | `{ role, userId? }` | `{ token, user }` one-click demo sign-in (disable with PORTAL_LOGIN=0) |
 
 ## Fees
 | GET | /fees/my-challan | – | `{ id, challanNumber, amount, dueDate, status, paidAt, verificationCode }` |
@@ -21,7 +23,8 @@ List endpoints accept `?page=1&limit=20` and return `{ items: [], total, page }`
 ## Courses & Registration
 | GET | /courses | `?page=&search=` | list of `{ id, code, title, creditHours, totalSeats, remainingSeats }` |
 |---|---|---|---|
-| POST | /registrations | `{ courseId }` | `{ status: "registered" \| "waitlisted", registration }` |
+| POST | /registrations | `{ courseId, waitlist? }` | `{ status, registration, message }`; full course → 409 `COURSE_FULL` unless `waitlist:true` |
+| GET | /courses/live | – | Server-Sent Events stream of seat counts |
 | DELETE | /registrations/:id | – | `{ ok:true, promoted: studentId\|null }` |
 | GET | /registrations/my | – | `{ items:[{id, course, status, waitlistPosition}], totalCredits, slot }` |
 
@@ -34,7 +37,7 @@ Error messages for register: `Fee unpaid`, `Course full`, `Registration window c
 | POST | /exams/:id/start | – | `{ attemptId, startedAt, deadline, questions:[{id,text,options[]}], answers }` (NO correct answers) |
 | PATCH | /exams/:id/answers | `{ answers:[{questionId, option}] }` | `{ ok:true }` (autosave) |
 | POST | /exams/:id/submit | `{ answers }` | `{ score, totalMarks, status }` — 403 if after deadline |
-| GET | /notifications/my | – | list |
+| GET | /exams/notifications | – | `{ items }` inbox |
 
 ## Results
 | GET | /results/my | – | `{ semesters:[{semester, gpa, results:[{course, marks, totalMarks, percentage, grade}]}], cgpa, scale }` |
@@ -58,3 +61,10 @@ Grading scale: A ≥85 = 4.0, B+ ≥80 = 3.5, B ≥70 = 3.0, C+ ≥65 = 2.5, C �
 | PATCH | /admin/results/publish | `{ examId }` | `{ ok }` |
 | GET | /admin/results/:examId | `?format=csv` | `{ average, highest, lowest, items }` or CSV |
 | PATCH | /admin/results/:id | `{ marks }` | updated (GPA recalculated) |
+
+## Extras
+| GET | /admin/ledger | – | `{ items, integrity:{ ok, entries, brokenAt? } }` hash-chained audit log |
+|---|---|---|---|
+| POST | /admin/loadtest/run | `{ requests, seats }` | runs 50 concurrent registrations server-side, returns `{ succeeded, correct, outcomes }` |
+| POST | /admin/loadtest/prepare | `{ requests, seats }` | creates bots + fresh course, returns tokens (used by `npm run loadtest`) |
+| POST | /admin/results | `{ examId, rollNumber, marks }` | enter a written-exam mark |
