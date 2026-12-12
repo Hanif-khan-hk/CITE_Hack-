@@ -32,8 +32,10 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 - Status: NOT deployed yet. Put live URLs here once deployed.
 
 ## Notes
-- Seed: FA23-BCS-008 has a future slot (demo of staggered slots). CS-498 = 3 seats, CS-499 = 5 seats. Students 001–008 pre-registered in CS-301/302/303 (10 cr).
-- Date sheet clash in seed: CS-305 & CS-306 both in room A-103 on same day overlapping.
+- DATA: official dataset (Desktop UniversityChaos_Dataset.zip) copied to backend/data/*.json; seed.js loads it (bulk json_to_recordset inserts). Accounts + scenarios: backend/data/README.md, FRONTEND.md §7.
+- Seed shifts registration timestamps (windows, slots, paidAt, dueDate) so sem 6/8 slots are open today; SEED_KEEP_DATES=1 disables.
+- Schema adapted to dataset: users.program/slot_start/slot_end, courses.offered (44 catalog courses, 24 offered), challans.term, results.exam_id nullable + course_id/grade_points.
+- Verify codes: GENUINE_PAID / INVALID_CODE / UNPAID / REJECTED / NOT_FOUND.
 
 ## Known bugs / blockers
 - none yet

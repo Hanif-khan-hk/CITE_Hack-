@@ -5,7 +5,7 @@ const { q, one } = require('../db');
 const { auth, requireRole, pager } = require('../middleware');
 
 const currentChallan = (studentId) =>
-  one('SELECT * FROM challans WHERE student_id = $1 ORDER BY semester DESC, id DESC LIMIT 1', [studentId]);
+  one('SELECT * FROM challans WHERE student_id = $1 ORDER BY id DESC LIMIT 1', [studentId]);
 
 router.get('/my-challan', auth, requireRole('student'), async (req, res) => {
   const ch = await currentChallan(req.user.id);
@@ -30,12 +30,12 @@ router.get('/verify/:challanNumber', async (req, res) => {
   const ch = await one(`SELECT c.*, u.name, u.roll_number FROM challans c JOIN users u ON u.id = c.student_id WHERE challan_number = $1`,
     [req.params.challanNumber.trim()]);
   const code = String(req.query.code || '').trim().toUpperCase();
-  if (!ch) return res.json({ result: 'invalid', message: 'No challan with this number exists' });
-  const info = { challanNumber: ch.challanNumber, studentName: ch.name, rollNumber: ch.rollNumber, amount: ch.amount, semester: ch.semester };
-  if (ch.status === 'rejected') return res.json({ result: 'rejected', message: 'Challan was rejected by admin', ...info });
-  if (ch.status === 'generated') return res.json({ result: 'unpaid', message: 'Challan exists but is not paid', ...info });
-  if (ch.verificationCode !== code) return res.json({ result: 'invalid', message: 'Verification code does not match - possible fake challan' });
-  res.json({ result: 'genuine-paid', message: 'Genuine and paid', paidAt: ch.paidAt, ...info });
+  if (!ch) return res.json({ result: 'NOT_FOUND', message: 'No challan with this number exists - fake challan' });
+  const info = { challanNumber: ch.challanNumber, studentName: ch.name, rollNumber: ch.rollNumber, amount: ch.amount, term: ch.term };
+  if (ch.status === 'rejected') return res.json({ result: 'REJECTED', message: 'Challan was rejected by admin', ...info });
+  if (ch.status === 'generated') return res.json({ result: 'UNPAID', message: 'Challan exists but is not paid', ...info });
+  if (ch.verificationCode !== code) return res.json({ result: 'INVALID_CODE', message: 'Verification code does not match - possible fake challan' });
+  res.json({ result: 'GENUINE_PAID', message: 'Genuine and paid', paidAt: ch.paidAt, ...info });
 });
 
 // Admin: list / filter / search with pagination

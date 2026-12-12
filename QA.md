@@ -36,17 +36,37 @@ afterAll(() => require('../src/db').pool.end());
 const login = async (id, pw) => (await request(app).post('/api/auth/login').send({ identifier: id, password: pw })).body.token;
 ```
 
-## 3. Seed data to rely on
-- Admin `ADMIN-01`/admin123, Teacher `TCH-01`/teacher123
-- Students `FA23-BCS-001`…`008` (fee paid; **008 has a future registration slot → gets "Your slot starts at…"**; 001–008 already registered in CS-301/302/303 = 10 credits), `009`, `010` (unpaid; 010 = defaulter), password student123
-- Course `CS-499` has 5 seats (load test), `CS-498` has 3 seats
-- Registration window is OPEN; 6 exams in date sheet with 1 clash; 1 MCQ exam (10 questions) open now
+## 3. Seed data to rely on (official dataset in backend/data)
+| Role | Login (roll number or email) | Password | Situation |
+|---|---|---|---|
+| Admin | `ADMIN-001` / admin@cite.test | Admin@123 | full access |
+| Teacher | `TCH-001` | Teacher@123 | creates exams |
+| Student | `FA24-BCS-001` Ayesha | Student@123 | sem 6, paid, in CSC361+CSC362 — happy path |
+| Student | `FA24-BCS-002` Hamza | Student@123 | sem 6, paid — races for last CSC363 seat |
+| Student | `FA24-BCS-003` Sana | Student@123 | sem 6, **unpaid** → register/exam blocked |
+| Student | `FA24-BSE-001` Usman | Student@123 | already in CSC363 → duplicate test |
+| Student | `FA24-BAI-002` Bilal | Student@123 | has 17 credits → CSC363 fails 18-credit limit |
+| Student | `FA25-BCS-001` Maryam | Student@123 | sem 4, paid, **sem 4 window closed** |
+| Student | `FA25-BCS-002` Noor | Student@123 | sem 4, unpaid + defaulter |
+| Student | `FA23-BCS-001` Daniyal | Student@123 | sem 8, CGPA 3.68 — results demo |
+| Student | `FA26-BCS-001` Iqra | Student@123 | sem 2, slot not yet open (staggered slot demo) |
+
+Full dataset + scenarios: [backend/data/README.md](backend/data/README.md). 200 students total.
+
+Built-in scenarios (details in backend/data/README.md):
+- CSC363: 3 seats, 2 taken → concurrent requests, exactly 1 succeeds
+- CSC366: 5 seats (1 taken), CSC485: 4 seats (0 taken) → load test with ~50 paid sem-6/8 students, only remaining seats fill
+- `backend/data/challan_verification_tests.json`: 22 cases with expectedResult — loop over them in fees.test.js
+- `backend/data/expected_cgpa.json`: correct CGPA per student — compare with GET /results/cgpa
+- Date sheet clashes: CSC241 & CSC361 room LH-2; CSC362 & CSC365 same time (sem 6)
+- Online quizzes: CSC361 open now, CSC362 opens tomorrow (start → reject), CSC241 already closed (start → reject)
+- Registration dates are shifted at seed time so sem 6/8 slots are open now and sem 2/4 slots are in the future.
 
 ## 4. Test files to write (tick when passing)
 - [ ] `auth.test.js` — login ok, wrong password 401, no token 401, student → `/api/admin/stats` 403
 - [ ] `fees.test.js` — pay twice → same challan/one payment; verify wrong code → invalid; verify unknown number → invalid; student can't pay another student's challan (403/404)
-- [ ] `registration.test.js` — unpaid (009) → "Fee unpaid"; duplicate register → 409; credit limit; window closed (admin closes via PATCH /admin/window) → error; 3 students fill CS-498, 4th waitlisted, one drops → 4th promoted
-- [ ] `concurrency.test.js` — 50 parallel `POST /registrations` on CS-499 with different students (`Promise.all`) → exactly 5 registered
+- [ ] `registration.test.js` — unpaid (FA24-BCS-003) → "Fee unpaid"; duplicate register → 409; credit limit; window closed (admin closes via PATCH /admin/window) → error; CSC363 last seat → next student waitlisted, one drops → waitlisted promoted
+- [ ] `concurrency.test.js` — ~50 parallel `POST /registrations` on CSC366 from different paid sem-6/8 students (`Promise.all`) → exactly 4 more registered (5 seats, 1 taken)
 - [ ] `exams.test.js` — start response has no `correct`/`answer` field; unregistered course → 403; unpaid → 403; submit after deadline → 403; second attempt blocked
 - [ ] `results.test.js` — student only sees own results; unpublished results hidden; GPA uses credit hours
 

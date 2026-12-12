@@ -14,7 +14,7 @@ List endpoints accept `?page=1&limit=20` and return `{ items: [], total, page }`
 | GET | /fees/my-challan | – | `{ id, challanNumber, amount, dueDate, status, paidAt, verificationCode }` |
 |---|---|---|---|
 | POST | /fees/pay/:challanId | – | challan (paying twice returns same challan, no duplicate) |
-| GET | /fees/verify/:challanNumber | `?code=` | `{ result: "genuine-paid" \| "unpaid" \| "rejected" \| "invalid" }` (public) |
+| GET | /fees/verify/:challanNumber | `?code=` | `{ result: "GENUINE_PAID" \| "INVALID_CODE" \| "UNPAID" \| "REJECTED" \| "NOT_FOUND", message }` (public) |
 | GET | /admin/challans | `?status=&page=` | list |
 | PATCH | /admin/challans/:id/reject | – | challan |
 
@@ -41,15 +41,15 @@ Error messages for register: `Fee unpaid`, `Course full`, `Registration window c
 |---|---|---|---|
 | GET | /results/cgpa | – | `{ semesterGpa, cgpa }` |
 
-Grading scale: A ≥85 = 4.0, B+ ≥80 = 3.5, B ≥70 = 3.0, C+ ≥65 = 2.5, C ≥60 = 2.0, D ≥50 = 1.0, F < 50 = 0.
+Grading scale (dataset): A ≥85 = 4.0, A- ≥80 = 3.67, B+ ≥75 = 3.33, B ≥70 = 3.0, B- ≥65 = 2.67, C+ ≥60 = 2.33, C ≥55 = 2.0, D ≥50 = 1.0, F < 50 = 0. CGPA = Σ(gradePoints × creditHours) / Σ creditHours.
 
 ## Admin (role = admin)
 | GET | /admin/stats | – | `{ totalStudents, challansPaid, challansUnpaid, registrationsToday, nearlyFullCourses:[] }` |
 |---|---|---|---|
 | GET/POST | /admin/courses | course fields | list / created |
 | PATCH | /admin/courses/:id | fields | updated |
-| GET | /admin/window | – | `{ isOpen, startTime, endTime }` |
-| PATCH | /admin/window | `{ isOpen }` | window |
+| GET | /admin/window | – | `[{ semester, isOpen, opensAt, closesAt }]` (one window per semester) |
+| PATCH | /admin/window | `{ semester, isOpen }` | window |
 | GET | /admin/registrations | `?courseId=&format=csv` | list or CSV |
 | GET | /admin/students | `?search=&page=` | list |
 | GET/POST | /admin/exams | `{ courseId, title, type, date, startTime, durationMinutes, room, totalMarks, questions?, opensAt?, closesAt? }` | list / created (409 on clash) |

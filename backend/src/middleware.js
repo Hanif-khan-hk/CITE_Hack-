@@ -33,8 +33,9 @@ const pager = (q) => {
   return { page, limit, offset: (page - 1) * limit };
 };
 
-const GRADES = [[85, 'A', 4.0], [80, 'B+', 3.5], [70, 'B', 3.0], [65, 'C+', 2.5], [60, 'C', 2.0], [50, 'D', 1.0], [0, 'F', 0]];
-const grade = (pct) => { const g = GRADES.find(([min]) => pct >= min); return { grade: g[1], points: g[2] }; };
+// Grading scale from the official dataset (backend/data/grading_scale.json), highest first
+const GRADES = require('../data/grading_scale.json').sort((a, b) => b.minMarks - a.minMarks);
+const grade = (pct) => { const g = GRADES.find((x) => pct >= x.minMarks); return { grade: g.grade, points: g.gradePoints }; };
 
 const toCsv = (rows) => {
   if (!rows.length) return '';
