@@ -9,9 +9,11 @@ Every team got the same brief. QueueZero focuses on the three things that actual
 | Problem in the brief | What QueueZero does | Where judges can see it |
 |---|---|---|
 | Fastest internet wins seats | Seats are taken by a single atomic SQL update, with a waitlist and automatic promotion | **Race room** on the admin dashboard fires 50 simultaneous requests at a 5-seat course, live: always **5 / 50** |
-| Fake fee challans | The verification code is an **HMAC signature** of challan number, roll number, amount and payment time, and the challan has a **QR code** that opens the verifier | `/verify` (public), or scan the QR on a paid challan |
+| Fake fee challans | Every paid challan has a unique number and a server-issued verification code (new payments get an **HMAC signature** of challan number, roll number, amount and payment time; dataset challans keep their official codes). The challan has a **QR code** that opens the verifier | `/verify` (public): GENUINE_PAID / INVALID_CODE / UNPAID / REJECTED / NOT_FOUND — passes all 22 dataset test cases |
 | Records quietly edited | Payments and seat changes go into a **hash-chained ledger**. Editing any old row breaks the chain | Admin → **Fraud ledger** ("Chain intact") |
 | Server crashes at 9:00 | Staggered slots, a 5 s course cache, rate limits, pagination, indexes and a **live seat feed (SSE)**, so students stop refreshing | Live seat ticker on every page, plus the slot countdown on the student dashboard |
+
+**Live demo:** frontend https://cite-hack.vercel.app · API https://cite-hack-api.vercel.app/api (health: `/api/health`) · database: Supabase PostgreSQL.
 
 ---
 
@@ -82,6 +84,8 @@ SUCCEEDED: 5 of 50  (seats: 5)
 PASS: no overbooking
 ```
 
+Against the deployed API: `API_URL=https://cite-hack-api.vercel.app/api npm run loadtest` (same result: 5 of 50).
+
 The same test runs from the UI: **Admin → Control room → Race room → "Fire all at once"**. It shows one square per request.
 The test students (`LOAD-xxx`) and the course `RACE-101` live in an isolated semester 9, so they never appear in real course lists or stats.
 
@@ -109,17 +113,22 @@ Each student's own row is locked (`SELECT … FOR UPDATE`) while their request r
 
 ## 5. Grading scale (also shown on the Results page)
 
+From the official dataset (`backend/data/grading_scale.json`):
+
 | Grade | Percentage | Points |
 |---|---|---|
 | A | 85–100 | 4.0 |
-| B+ | 80–84 | 3.5 |
-| B | 70–79 | 3.0 |
-| C+ | 65–69 | 2.5 |
-| C | 60–64 | 2.0 |
-| D | 50–59 | 1.0 |
+| A- | 80–84 | 3.67 |
+| B+ | 75–79 | 3.33 |
+| B | 70–74 | 3.0 |
+| B- | 65–69 | 2.67 |
+| C+ | 60–64 | 2.33 |
+| C | 55–59 | 2.0 |
+| D | 50–54 | 1.0 |
 | F | below 50 | 0.0 |
 
-Course percentage = sum of marks ÷ sum of totals over the course's **published** exams.
+Past semesters come from the dataset's published results history (4,220 rows); new semester results come from graded exams once the admin publishes them.
+Course percentage = sum of marks ÷ sum of totals over the course's **published** exams. Our CGPA matches the dataset's `expected_cgpa.json` for all 200 students.
 Semester GPA = Σ(points × credit hours) ÷ Σ credit hours. CGPA uses the same formula over all semesters, shown as a running CGPA per semester.
 GPA is computed when a page reads it, so a corrected mark updates GPA and CGPA immediately.
 
@@ -127,23 +136,33 @@ GPA is computed when a page reads it, so a corrected mark updates GPA and CGPA i
 
 | # | Case | Try it |
 |---|---|---|
-| 1 | Unpaid student registers | Portal → FA23-BCS-009 → Register courses → "Fee unpaid" (HTTP 402) |
-| 2 | Two students, last seat | CS-498 has 1 seat left. Race room shows the general case |
-| 3 | Register clicked twice | Button locks, and the server returns 409 "Already registered" (unique index) |
-| 4 | Drop → waitlist promoted | Fill CS-498, join the waitlist as another student, drop as the first. The promoted student gets an inbox message |
+| 1 | Unpaid student registers | `FA24-BCS-003` → Register courses → "Fee unpaid" (HTTP 402) |
+| 2 | Two students, last seat | CSC363 has 3 seats, 2 taken: `FA24-BCS-001` and `FA24-BCS-002` register at the same moment → exactly 1 succeeds, the other gets "Course full" + waitlist option |
+| 3 | Register clicked twice | Button locks, and the server returns 409 "Already registered" (unique index). `FA24-BSE-001` is already in CSC363 |
+| 4 | Drop → waitlist promoted | The CSC363 loser joins the waitlist; the winner drops → the waitlisted student is registered automatically and gets an inbox message |
 | 5 | Student opens `/admin` | Redirected to the 403 page. The API also returns 403 |
 | 6 | Another student's results or challan | No `:studentId` parameter exists: the student id always comes from the JWT. Paying someone else's challan returns 404 |
-| 7 | Fake challan or wrong code | `/verify` → `CH-2026-9999` or a wrong code → **Invalid / Fake** |
-| 8 | Window closed, direct API call | Admin → Window & reports → Close. `POST /api/registrations` → 403 "Registration window is closed" |
-| 9 | Over 18 credit hours | FA23-BCS-005 has 13 credits. Add two 3-credit courses → 422 with the exact numbers |
+| 7 | Fake challan or wrong code | `/verify` → `CH-2027S-99999` → **NOT_FOUND**; a real number with a wrong code → **INVALID_CODE** (all 22 cases in `backend/data/challan_verification_tests.json` pass) |
+| 8 | Window closed, direct API call | `FA25-BCS-001` (semester 4 window closed) → 403. Admin → Window & reports → pick a semester → Close/Open |
+| 9 | Over 18 credit hours | `FA24-BAI-002` has 17 credits → adding CSC363 (3 cr) → 422 with the exact numbers |
 | 10 | Server error | Every error comes back as JSON `{ error }`, and the UI shows a message with **Retry** instead of a blank page |
-| Exam | Room clash or student clash | Admin → Exams → **Publish date sheet** is blocked by the seeded A-103 clash. Edit CS-306 to another date, then publish |
+| Slot | Staggered slot not open | `FA26-BCS-001` (semester 2) → "Your registration slot starts at …" |
+| Exam | Room clash or student clash | Admin → Exams → **Publish date sheet** is blocked by the dataset clashes (CSC241/CSC361 room LH-2; CSC362/CSC365 same time). Move one of each pair, then publish. Later edits mark the entry **Revised** and notify students |
+| Exam | Quiz windows | CSC361 quiz is open now (`FA24-BCS-001`); CSC362 quiz opens tomorrow and CSC241 quiz has closed → start is rejected |
 | Exam | Refresh mid-exam | The start time and deadline are stored on the server, and answers auto-save on every click |
 | Exam | Late submission | Rejected after the deadline (+5 s network grace). Answers saved before the deadline are auto-graded |
 | Exam | Answer key leak | `POST /exams/:id/start` never includes `correct` |
 | Exam | Unregistered or unpaid student | 403 from `start`, and the date sheet shows **Exam entry blocked: fee unpaid** |
 
-## 7. Project structure
+## 7. Submission ZIP
+
+```bash
+node scripts/make-zip.js <TeamID>     # -> TeamID_UniversityChaos.zip in the repo root
+```
+
+It packs the committed files only (backend/, frontend/, screenshots/, docs/, README.md, .env.example) — never `node_modules`, `.env`, `dist` or the local PGlite data — and warns if there are uncommitted changes or fewer than 8 screenshots.
+
+## 8. Project structure
 
 ```
 backend/
@@ -162,7 +181,10 @@ frontend/
   src/pages/public|student|admin/
 ```
 
-## 8. Known limitations and what we'd do next
+## 9. Known limitations and what we would do next
+
+- **Deployed on Vercel serverless:** the live seat feed (SSE) cannot stream there, so seat counts refresh on reload / after actions; in-memory rate limits and the 5 s cache are per function instance. On a single long-running server (or with Redis) both work fully.
+- Registration timestamps from the dataset (January 2027) are shifted at seed time so the demo works today; exam dates (May 2027) are kept as given.
 
 - The teacher role is seeded, but there is no teacher UI yet. Admins create exams and correct marks.
 - The live seat feed uses in-process SSE. On several server instances this would move to Redis pub/sub, and the course cache would move to Redis too.
