@@ -45,6 +45,18 @@ courses.get('/live', (req, res) => {
   subscribeSeats(res);
 });
 
+// Polling fallback for hosts that cannot stream (Vercel serverless): one tiny response with every offered
+// course's seat count. Shared 2 s cache, so 1,000 students polling = ~1 DB query per 2 s per instance.
+let seatsCache = { at: 0, body: null };
+courses.get('/seats', async (req, res) => {
+  if (!seatsCache.body || Date.now() - seatsCache.at > 2000) {
+    const items = await q(`SELECT id, code, total_seats, enrolled_count, total_seats - enrolled_count AS remaining_seats
+      FROM courses WHERE offered AND semester <> 9 ORDER BY code`);
+    seatsCache = { at: Date.now(), body: { items, at: new Date().toISOString() } };
+  }
+  res.set('Cache-Control', 'no-store').json(seatsCache.body);
+});
+
 class Reject extends Error { constructor(status, message, extra = {}) { super(message); this.status = status; this.extra = extra; } }
 
 async function eligibility(c, student, course) {

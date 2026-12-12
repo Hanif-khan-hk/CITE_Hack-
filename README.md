@@ -183,7 +183,7 @@ frontend/
 
 ## 9. Known limitations and what we would do next
 
-- **Deployed on Vercel serverless:** the live seat feed (SSE) cannot stream there, so seat counts refresh on reload / after actions; in-memory rate limits and the 5 s cache are per function instance. On a single long-running server (or with Redis) both work fully.
+- **Deployed on Vercel serverless:** SSE cannot stream there, so the live seat feed automatically falls back to polling `GET /courses/seats` every 4 s (2 s server cache, paused while the tab is hidden); in-memory rate limits and the 5 s cache are per function instance. On a single long-running server (or with Redis) both work fully.
 - Registration timestamps from the dataset (January 2027) are shifted at seed time so the demo works today; exam dates (May 2027) are kept as given.
 
 - The teacher role is seeded, but there is no teacher UI yet. Admins create exams and correct marks.
