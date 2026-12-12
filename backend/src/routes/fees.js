@@ -38,16 +38,16 @@ router.get('/verify/:challanNumber', limiter(60, 60000), async (req, res) => {
   const num = String(req.params.challanNumber || '').trim().toUpperCase();
   const code = String(req.query.code || '').trim().toUpperCase();
   const ch = await one(`SELECT c.*, u.name, u.roll_number FROM challans c JOIN users u ON u.id = c.student_id WHERE challan_number = $1`, [num]);
-  if (!ch) return res.json({ result: 'invalid', message: 'No challan with this number exists in university records. Treat it as fake.' });
-  const info = { challanNumber: ch.challanNumber, studentName: ch.name, rollNumber: ch.rollNumber, amount: ch.amount, semester: ch.semester };
-  if (ch.status === 'rejected') return res.json({ result: 'rejected', message: 'This challan was rejected by the accounts office.', ...info });
-  if (ch.status === 'generated') return res.json({ result: 'unpaid', message: 'Challan is genuine but has NOT been paid.', ...info });
-  if (!code) return res.json({ result: 'invalid', message: 'Enter the verification code printed on the paid challan.' });
-  const expected = challanCode(ch, ch.rollNumber);
-  if (ch.verificationCode !== code || expected !== code) {
-    return res.json({ result: 'invalid', message: 'Verification code does not match. This challan is likely forged or altered.' });
+  // Result codes follow the official dataset (challan_verification_tests.json)
+  if (!ch) return res.json({ result: 'NOT_FOUND', message: 'No challan with this number exists in university records. Treat it as fake.' });
+  const info = { challanNumber: ch.challanNumber, studentName: ch.name, rollNumber: ch.rollNumber, amount: ch.amount, term: ch.term, semester: ch.semester };
+  if (ch.status === 'rejected') return res.json({ result: 'REJECTED', message: 'This challan was rejected by the accounts office.', ...info });
+  if (ch.status === 'generated') return res.json({ result: 'UNPAID', message: 'Challan is genuine but has NOT been paid.', ...info });
+  // Codes are issued server-side at payment time (random/HMAC) and stored; a forged paper challan cannot know it.
+  if (!code || ch.verificationCode !== code) {
+    return res.json({ result: 'INVALID_CODE', message: 'Verification code does not match. This challan is likely forged or altered.' });
   }
-  res.json({ result: 'genuine-paid', message: 'Genuine and paid. Signature matches university records.', paidAt: ch.paidAt, ...info });
+  res.json({ result: 'GENUINE_PAID', message: 'Genuine and paid. Code matches university records.', paidAt: ch.paidAt, ...info });
 });
 
 // Admin: list / filter / search with pagination

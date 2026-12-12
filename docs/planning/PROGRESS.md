@@ -1,18 +1,20 @@
 # PROGRESS / HANDOFF
 
-> For anyone (or any new Claude session) continuing: read this file first, then TASKS.md, API.md, FRONTEND.md, QA.md.
+> For anyone (or any new Claude session) continuing: this file lives at docs/planning/PROGRESS.md. Read it first, then PROBLEM.md, TASKS.md, API.md, FRONTEND.md, QA.md.
 > Update this file after every meaningful push: what's done, what's next, known bugs.
 
 ## Context
-- Hackathon: CITE 2026 Web Competition — "University Chaos" (Smart Registration & Fee Portal). Full spec PDF: D:\Desktop\CITE_2026_Web_Competition.pdf
+- Hackathon: CITE 2026 Web Competition — "University Chaos" (Smart Registration & Fee Portal). Full spec: PROBLEM.md (text) + docs/CITE_2026_Web_Competition.pdf
 - Team: Backend (repo owner, working with Claude), Frontend, Tester. Time: 2 hours.
 - Stack: React+Vite+Tailwind / Node+Express / PostgreSQL on Supabase (pg) / JWT / Jest+Supertest. Hosting: Vercel.
+- Repo: https://github.com/Hanif-khan-hk/CITE_Hack- (moved from OHKcodes). Teammates: `git remote set-url origin https://github.com/Hanif-khan-hk/CITE_Hack-`
 - Push directly to `main`. No AI co-author lines in commits.
 
 ## Backend run
 ```
 cd backend && npm install   # put DATABASE_URL (Supabase pooler, port 6543) + JWT_SECRET in backend/.env
-npm run seed && npm run dev   # http://localhost:5000/api/health
+npm run seed && npm run dev   # http://localhost:5050/api/health  (no DATABASE_URL -> embedded PGlite)
+cd frontend && npm install && npm run dev   # http://localhost:5173 (VITE_API_URL optional)
 ```
 Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src/seed.js, src/middleware.js (auth, requireRole, limiter, pager, grade, toCsv), src/routes/*.js, src/app.js
 
@@ -20,21 +22,31 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 | Who | Done |
 |---|---|
 | Claude | TASKS.md, API.md, FRONTEND.md, QA.md, skeleton |
-| Backend | Switched SQLite -> Supabase Postgres (not yet run against a real DB). B1 schema, B2 seed, B3 auth (login/me, rate limit), B4 fees (my-challan, idempotent pay, verify, admin list/reject) — smoke tested |
-| Frontend (Omamah) | Completed F1–F9 in `frontend/` (white/green/blue theme, all student/public/admin pages, native confirm dialogs, print stylesheet, CSV export, offline demo preview mode, Vercel SPA rewrite) |
+| Backend | Supabase Postgres connected + seeded from dataset (5s). Verified: 22/22 challan verify cases, CGPA 200/200 vs expected_cgpa, triple-click pay = 1 payment. B1 schema, B2 seed, B3 auth (login/me, rate limit), B4 fees (my-challan, idempotent pay, verify, admin list/reject) — smoke tested |
+| Backend | B5 registration done: atomic seat UPDATE, waitlist (joinWaitlist), drop → auto-promote + notification, slot/window/fee/defaulter/duplicate/credit checks, 5s course cache, per-user rate limit. Load test: `npm run loadtest` → Succeeded 5/5 of 50 (PASS). All dataset demo users tested (unpaid, race, duplicate, 17-credit, closed window, slot, waitlist promotion, triple click). |
+
+## MERGE 2026-12-12: frontend-by-omamah -> main
+- Took the frontend branch (full React app + its backend routes: exams, admin, results, ledger, portal login, SSE seats, server-side loadtest, PGlite fallback) as base.
+- Kept from main: dataset seed (backend/data), Vercel config, verify codes, grading scale. Schema made compatible (registration_windows.start_time/end_time, challans.semester+term, results.course_id/total_marks nullable for history, courses.offered default TRUE).
+- Fixed: results.js includes imported history in CGPA; verify uses stored code + dataset result codes (frontend LOOK map updated); limiter(…, true) = per-user; login limit per account; course list only offered courses; loadtest uses ADMIN-001/Admin@123.
+- Verified after merge (Supabase): loadtest 5/50 PASS, verify 22/22, CGPA sample 21/21, all registration edge cases, quiz start w/o answer key, tomorrow quiz blocked, datesheet publish blocked by 2 clashes, results Daniyal 3.68, frontend build OK.
+- Known: SSE /courses/live will not stream on Vercel serverless (frontend should fall back to polling).
 
 ## Next up (backend)
-- B5 registration (atomic seat update + waitlist + drop promotion + slot check) → routes/registrations.js, GET /courses with 5s cache
-- B6 exams + datesheet, B7 results/CGPA, B8 admin, B9 loadtest script
+- B6 exams + datesheet, B7 results/CGPA, B8 admin (stats, courses CRUD, window toggle, CSV, student search), B9 remaining (indexes done, cache done, loadtest done)
 
 ## DEPLOY EARLY (team decision)
 - Deploy as soon as a first working version exists, then redeploy after each feature — do not leave it for the end.
 - Plan: 2 Vercel projects from this repo. Backend: root `backend` (api/index.js + vercel.json), env DATABASE_URL, JWT_SECRET. Frontend: root `frontend`, env VITE_API_URL=<backend-url>/api. DB: Supabase (run `npm run seed` locally once against it).
-- Status: NOT deployed yet. Put live URLs here once deployed.
+- LIVE BACKEND: https://cite-hack-api.vercel.app/api  (auto-deploys on push to main; health: /api/health; live load test PASS 5/5)
+- Frontend env: VITE_API_URL=https://cite-hack-api.vercel.app/api
+- Supabase project ref pzxnwqcvysaljlcokuzx (region ap-southeast-1, pooler 6543) — DB seeded. DATABASE_URL lives only in backend/.env (share privately with team, never commit).
 
 ## Notes
-- Seed: FA23-BCS-008 has a future slot (demo of staggered slots). CS-498 = 3 seats, CS-499 = 5 seats. Students 001–008 pre-registered in CS-301/302/303 (10 cr).
-- Date sheet clash in seed: CS-305 & CS-306 both in room A-103 on same day overlapping.
+- DATA: official dataset (Desktop UniversityChaos_Dataset.zip) copied to backend/data/*.json; seed.js loads it (bulk json_to_recordset inserts). Accounts + scenarios: backend/data/README.md, FRONTEND.md §7.
+- Seed shifts registration timestamps (windows, slots, paidAt, dueDate) so sem 6/8 slots are open today; SEED_KEEP_DATES=1 disables.
+- Schema adapted to dataset: users.program/slot_start/slot_end, courses.offered (44 catalog courses, 24 offered), challans.term, results.exam_id nullable + course_id/grade_points.
+- Verify codes: GENUINE_PAID / INVALID_CODE / UNPAID / REJECTED / NOT_FOUND.
 
 ## Known bugs / blockers
 - none yet

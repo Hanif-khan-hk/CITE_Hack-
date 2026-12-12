@@ -3,15 +3,18 @@ const admin = require('express').Router(); // /api/admin
 const { q, one } = require('../db');
 const { auth, requireRole, grade, GRADES, toCsv } = require('../middleware');
 
-const SCALE = GRADES.map(([min, letter, points], i) => ({ letter, points, range: i === 0 ? `${min}–100%` : `${min}–${GRADES[i - 1][0] - 1}%` }));
+const SCALE = GRADES.map((g, i) => ({ letter: g.grade, points: g.gradePoints, range: i === 0 ? `${g.minMarks}–100%` : `${g.minMarks}–${GRADES[i - 1].minMarks - 1}%` }));
 
 // GPA engine. Results module reads only PUBLISHED graded marks; it never touches exam attempts directly.
 // Per course: percentage = sum(marks)/sum(total) of its published exams -> grade points.
 // Semester GPA = Σ(points × credit hours) / Σ(credit hours). CGPA = the same over every semester so far.
 async function transcript(studentId) {
-  const rows = await q(`SELECT r.id, r.marks, r.semester, r.published_at, e.title AS exam, e.type, e.total_marks, c.id AS course_id, c.code, c.title AS course, c.credit_hours
-    FROM results r JOIN exams e ON e.id = r.exam_id JOIN courses c ON c.id = e.course_id
-    WHERE r.student_id = $1 AND e.is_result_published ORDER BY r.semester, c.code, e.date`, [studentId]);
+  // Imported history rows (dataset) have no exam: they carry course_id/total_marks and is_published themselves.
+  const rows = await q(`SELECT r.id, r.marks, r.semester, r.published_at, COALESCE(e.title, 'Final (record)') AS exam, COALESCE(e.type, 'final') AS type,
+      COALESCE(r.total_marks, e.total_marks) AS total_marks, c.id AS course_id, c.code, c.title AS course, c.credit_hours
+    FROM results r LEFT JOIN exams e ON e.id = r.exam_id JOIN courses c ON c.id = COALESCE(r.course_id, e.course_id)
+    WHERE r.student_id = $1 AND (CASE WHEN e.id IS NULL THEN r.is_published ELSE e.is_result_published END)
+    ORDER BY r.semester, c.code, e.date NULLS FIRST`, [studentId]);
   const bySem = new Map();
   for (const r of rows) {
     if (!bySem.has(r.semester)) bySem.set(r.semester, { semester: r.semester, results: [], courses: new Map() });

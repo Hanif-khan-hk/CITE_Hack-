@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 const SECRET = () => process.env.JWT_SECRET || 'dev_secret';
 
@@ -19,10 +19,12 @@ const requireRole = (...roles) => (req, res, next) =>
 
 const sign = (u) => jwt.sign({ id: u.id, role: u.role, semester: u.semester, rollNumber: u.rollNumber }, SECRET(), { expiresIn: '8h' });
 
-const limiter = (max, windowMs, keyByUser = false) => rateLimit({
+// keyBy: 'ip' (default), 'user' (logged-in user id) or 'login' (ip + identifier: stops brute force on one account)
+const limiter = (max, windowMs, keyBy = 'ip') => rateLimit({
   windowMs, max, standardHeaders: true, legacyHeaders: false,
   skip: () => process.env.NODE_ENV === 'test' || process.env.DISABLE_RATE_LIMIT === '1',
-  ...(keyByUser && { keyGenerator: (req) => `u${req.user?.id}` }),
+  keyGenerator: (req) => (keyBy === 'user' || keyBy === true ? `u${req.user?.id}`
+    : keyBy === 'login' ? `${ipKeyGenerator(req.ip)}:${String(req.body?.identifier || '').toLowerCase()}` : ipKeyGenerator(req.ip)),
   message: { error: 'Too many requests, please wait a moment and retry' },
 });
 
@@ -33,8 +35,9 @@ const pager = (q) => {
   return { page, limit, offset: (page - 1) * limit };
 };
 
-const GRADES = [[85, 'A', 4.0], [80, 'B+', 3.5], [70, 'B', 3.0], [65, 'C+', 2.5], [60, 'C', 2.0], [50, 'D', 1.0], [0, 'F', 0]];
-const grade = (pct) => { const g = GRADES.find(([min]) => pct >= min); return { grade: g[1], points: g[2] }; };
+// Grading scale from the official dataset (backend/data/grading_scale.json), highest first
+const GRADES = require('../data/grading_scale.json').sort((a, b) => b.minMarks - a.minMarks);
+const grade = (pct) => { const g = GRADES.find((x) => pct >= x.minMarks); return { grade: g.grade, points: g.gradePoints }; };
 
 const toCsv = (rows) => {
   if (!rows.length) return '';

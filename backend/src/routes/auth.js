@@ -6,7 +6,7 @@ const { auth, sign, limiter } = require('../middleware');
 const publicUser = (u) => ({ id: u.id, name: u.name, rollNumber: u.rollNumber, email: u.email, role: u.role, semester: u.semester, department: u.department, isDefaulter: u.isDefaulter, slotStart: u.slotStart });
 
 // Standard login: roll number or email + bcrypt-hashed password (rate limited)
-router.post('/login', limiter(20, 60000), async (req, res) => {
+router.post('/login', limiter(10, 60000, 'login'), async (req, res) => {
   const { identifier, password } = req.body || {};
   if (!identifier || !password) return res.status(400).json({ error: 'Roll number/email and password are required' });
   const id = String(identifier).trim();

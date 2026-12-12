@@ -9,7 +9,7 @@ const N = Number(process.argv[2]) || 50;
 const SEATS = Number(process.argv[3]) || 5;
 
 async function main() {
-  const login = await fetch(`${API}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'ADMIN-01', password: 'admin123' }) });
+  const login = await fetch(`${API}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: process.env.ADMIN_ID || 'ADMIN-001', password: process.env.ADMIN_PW || 'Admin@123' }) });
   if (!login.ok) throw new Error(`Admin login failed (${login.status}). Is the server running and seeded?`);
   const { token } = await login.json();
 

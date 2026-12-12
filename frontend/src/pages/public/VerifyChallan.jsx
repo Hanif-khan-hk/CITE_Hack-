@@ -6,10 +6,11 @@ import { Brand } from '../../components/Layout';
 import { money, fmtDateTime } from '../../components/ui';
 
 const LOOK = {
-  'genuine-paid': ['text-ok', 'Genuine · Paid', 'var(--color-ok)'],
-  unpaid: ['text-warn', 'Not paid', 'var(--color-warn)'],
-  rejected: ['text-bad', 'Rejected', 'var(--color-bad)'],
-  invalid: ['text-bad', 'Invalid / Fake', 'var(--color-bad)'],
+  GENUINE_PAID: ['text-ok', 'Genuine · Paid', 'var(--color-ok)'],
+  UNPAID: ['text-warn', 'Not paid', 'var(--color-warn)'],
+  REJECTED: ['text-bad', 'Rejected', 'var(--color-bad)'],
+  INVALID_CODE: ['text-bad', 'Invalid code / Fake', 'var(--color-bad)'],
+  NOT_FOUND: ['text-bad', 'Not found / Fake', 'var(--color-bad)'],
 };
 
 export default function VerifyChallan() {

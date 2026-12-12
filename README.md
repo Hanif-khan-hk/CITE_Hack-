@@ -48,14 +48,19 @@ Portal sign-in still issues a normal signed JWT, so every role check behaves exa
 
 | Role | Roll number / email | Password | Notes |
 |---|---|---|---|
-| Admin | `ADMIN-01` / admin@uni.edu | `admin123` | |
-| Teacher | `TCH-01` | `teacher123` | seeded account (no teacher UI yet) |
-| Student | `FA23-BCS-001` … `FA23-BCS-007` | `student123` | fee paid, slot open, 10–13 credits registered |
-| Student | `FA23-BCS-008` | `student123` | paid, but **registration slot opens in 2 h** (staggered slot demo) |
-| Student | `FA23-BCS-009` | `student123` | **fee unpaid** |
-| Student | `FA23-BCS-010` | `student123` | **unpaid + fee defaulter flag**, challan overdue |
+| Admin | `ADMIN-001` / admin@cite.test | `Admin@123` | full access |
+| Teacher | `TCH-001` | `Teacher@123` | creates exams |
+| Student | `FA24-BCS-001` Ayesha | `Student@123` | sem 6, paid, in CSC361 + CSC362 — happy path |
+| Student | `FA24-BCS-002` Hamza | `Student@123` | sem 6, paid — races for the last CSC363 seat |
+| Student | `FA24-BCS-003` Sana | `Student@123` | sem 6, **fee unpaid** → registration/exam blocked |
+| Student | `FA24-BSE-001` Usman | `Student@123` | already in CSC363 → duplicate test |
+| Student | `FA24-BAI-002` Bilal | `Student@123` | 17 credits → CSC363 fails the 18-credit limit |
+| Student | `FA25-BCS-001` Maryam | `Student@123` | sem 4, paid, **sem 4 window closed** |
+| Student | `FA25-BCS-002` Noor | `Student@123` | sem 4, unpaid + defaulter |
+| Student | `FA23-BCS-001` Daniyal | `Student@123` | sem 8, CGPA 3.68 — results demo |
+| Student | `FA26-BCS-001` Iqra | `Student@123` | sem 2, registration slot not open yet (staggered slots) |
 
-Seed data: 11 courses (CS-498 has **3 seats, 1 left**; CS-499 has **5 seats**), 1 open registration window, 6 date-sheet exams with **one deliberate room clash** (CS-305 and CS-306 in A-103), 1 online **10-question MCQ exam** for CS-301 (open now for 3 h, 15 min long), and published semester-4 results so CGPA history exists.
+Seed data = the **official UniversityChaos dataset** in `backend/data/` (see its README): 202 users (passwords bcrypt-hashed at seed time), 24 offered courses + 20 catalog courses, 200 challans (151 paid / 42 unpaid / 7 rejected), 77 registrations, 4 registration windows (sem 4 closed), staggered slots, 24 date-sheet finals with deliberate clashes (CSC241/CSC361 room LH-2; CSC362/CSC365 same time), 3 MCQ quizzes (CSC361 open now, CSC362 opens tomorrow, CSC241 closed) and 4,220 published past results for CGPA. Registration timestamps are shifted at seed time so semester 6/8 slots are open today (`SEED_KEEP_DATES=1` keeps original dates). Verified: 22/22 challan verification cases and expected CGPA match the dataset.
 
 ## 3. Load test
 

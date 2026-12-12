@@ -118,14 +118,14 @@ export default function Login() {
               <form className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); go('pw', () => login(form.identifier.trim(), form.password)); }}>
                 <div>
                   <label className="label" htmlFor="id">Roll number or email</label>
-                  <input id="id" className="field mono" autoComplete="username" placeholder="FA23-BCS-001" value={form.identifier} onChange={(e) => setForm({ ...form, identifier: e.target.value })} required />
+                  <input id="id" className="field mono" autoComplete="username" placeholder="FA24-BCS-001" value={form.identifier} onChange={(e) => setForm({ ...form, identifier: e.target.value })} required />
                 </div>
                 <div>
                   <label className="label" htmlFor="pw">Password</label>
                   <input id="pw" type="password" className="field" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
                 </div>
                 <button className="btn btn-signal" disabled={busy === 'pw'}>{busy === 'pw' ? 'Signing in…' : 'Sign in'}</button>
-                <p className="text-xs text-muted">Seeded: <span className="mono">FA23-BCS-001 / student123</span> · <span className="mono">ADMIN-01 / admin123</span></p>
+                <p className="text-xs text-muted">Dataset: <span className="mono">FA24-BCS-001 / Student@123</span> · <span className="mono">ADMIN-001 / Admin@123</span></p>
               </form>
             )}
           </div>

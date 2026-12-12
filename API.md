@@ -16,7 +16,7 @@ List endpoints accept `?page=1&limit=20` and return `{ items: [], total, page }`
 | GET | /fees/my-challan | – | `{ id, challanNumber, amount, dueDate, status, paidAt, verificationCode }` |
 |---|---|---|---|
 | POST | /fees/pay/:challanId | – | challan (paying twice returns same challan, no duplicate) |
-| GET | /fees/verify/:challanNumber | `?code=` | `{ result: "genuine-paid" \| "unpaid" \| "rejected" \| "invalid" }` (public) |
+| GET | /fees/verify/:challanNumber | `?code=` | `{ result: "GENUINE_PAID" \| "INVALID_CODE" \| "UNPAID" \| "REJECTED" \| "NOT_FOUND", message }` (public, dataset codes) |
 | GET | /admin/challans | `?status=&page=` | list |
 | PATCH | /admin/challans/:id/reject | – | challan |
 

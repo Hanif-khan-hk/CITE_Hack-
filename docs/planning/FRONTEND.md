@@ -1,6 +1,6 @@
 # FRONTEND GUIDE (Member 2)
 
-Read first: [API.md](API.md) (all endpoints + response shapes) and your tasks F1–F9 in [TASKS.md](TASKS.md).
+Read first: [PROBLEM.md](PROBLEM.md) (official spec), [API.md](API.md) (all endpoints + response shapes) and your tasks F1–F9 in [TASKS.md](TASKS.md).
 Work ONLY inside `frontend/`. `git pull` often — backend pushes routes as they finish.
 
 ## 1. Setup (run once)
@@ -58,16 +58,34 @@ Every error from backend is `{ error: "message" }` → show it with `toast.error
 - Results: show grading scale table (from API `scale`).
 - Mobile: test at 375px width.
 
-## 6. Until backend is ready
+## 6. Deploy (Vercel)
+Create `frontend/vercel.json` so page refresh on /student/... works with react-router:
+```json
+{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+```
+Vercel project: Root Directory `frontend`, Framework Vite, env `VITE_API_URL=https://cite-hack-api.vercel.app/api` (live backend).
+
+## 6b. Until backend is ready
 Backend URL may not work for the first ~30 min. Build pages with dummy data matching API.md shapes, then swap to `api.get(...)`.
 
-## 7. Demo accounts (created by backend seed)
-| Role | Login (rollNumber or email) | Password |
-|---|---|---|
-| Admin | `ADMIN-01` / admin@uni.edu | admin123 |
-| Teacher | `TCH-01` | teacher123 |
-| Student (paid) | `FA23-BCS-001` … `FA23-BCS-008` | student123 |
-| Student (unpaid) | `FA23-BCS-009`, `FA23-BCS-010` (010 = defaulter) | student123 |
+## 7. Demo accounts (official dataset, loaded by `npm run seed`)
+| Role | Login (roll number or email) | Password | Situation |
+|---|---|---|---|
+| Admin | `ADMIN-001` / admin@cite.test | Admin@123 | full access |
+| Teacher | `TCH-001` | Teacher@123 | creates exams |
+| Student | `FA24-BCS-001` Ayesha | Student@123 | sem 6, paid, in CSC361+CSC362 — happy path |
+| Student | `FA24-BCS-002` Hamza | Student@123 | sem 6, paid — races for last CSC363 seat |
+| Student | `FA24-BCS-003` Sana | Student@123 | sem 6, **unpaid** → register/exam blocked |
+| Student | `FA24-BSE-001` Usman | Student@123 | already in CSC363 → duplicate test |
+| Student | `FA24-BAI-002` Bilal | Student@123 | has 17 credits → CSC363 fails 18-credit limit |
+| Student | `FA25-BCS-001` Maryam | Student@123 | sem 4, paid, **sem 4 window closed** |
+| Student | `FA25-BCS-002` Noor | Student@123 | sem 4, unpaid + defaulter |
+| Student | `FA23-BCS-001` Daniyal | Student@123 | sem 8, CGPA 3.68 — results demo |
+| Student | `FA26-BCS-001` Iqra | Student@123 | sem 2, slot not yet open (staggered slot demo) |
+
+Full dataset + scenarios: [backend/data/README.md](backend/data/README.md). 200 students total.
+
+Verify Challan results: GENUINE_PAID, INVALID_CODE, UNPAID, REJECTED, NOT_FOUND. Grading scale: backend/data/grading_scale.json (A=4.0, A-=3.67, B+=3.33, B=3.0, B-=2.67, C+=2.33, C=2.0, D=1.0, F=0).
 
 ## 8. Prompt for your AI assistant
-> I am the frontend dev in a hackathon. Read FRONTEND.md, API.md and TASKS.md in this repo. Build the React app in `frontend/` following them exactly. Do tasks F1→F9 in order, commit and push to main after each task, and tick the box in TASKS.md.
+> I am the frontend dev in a hackathon. Read PROBLEM.md, FRONTEND.md, API.md and TASKS.md in this repo. Build the React app in `frontend/` following them exactly. Do tasks F1→F9 in order, commit and push to main after each task, and tick the box in TASKS.md.

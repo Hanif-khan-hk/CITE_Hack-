@@ -20,7 +20,7 @@ courses.get('/', auth, async (req, res) => {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) { res.set('X-Cache', 'HIT'); return res.json(hit.body); }
 
-  const args = []; const where = [];
+  const args = []; const where = ['offered']; // only courses offered this term (catalog-only history courses hidden)
   if (semester) { args.push(semester); where.push(`semester = $${args.length}`); }
   if (search) { args.push(`%${search}%`); where.push(`(code ILIKE $${args.length} OR title ILIKE $${args.length})`); }
   const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
@@ -57,7 +57,7 @@ async function eligibility(c, student, course) {
   const ch = await currentChallan(student.id, c);
   if (!ch || ch.status !== 'paid') throw new Reject(402, 'Fee unpaid: pay your semester challan before registering', { code: 'FEE_UNPAID' });
   if (student.isDefaulter) throw new Reject(403, 'Fee defaulter: clear previous dues with the accounts office', { code: 'DEFAULTER' });
-  if (!course || course.semester !== student.semester) throw new Reject(404, 'Course is not offered for your semester', { code: 'NOT_OFFERED' });
+  if (!course || !course.offered || course.semester !== student.semester) throw new Reject(404, 'Course is not offered for your semester', { code: 'NOT_OFFERED' });
 }
 
 // Register. Seat safety does NOT rely on reading the count first: the conditional UPDATE
