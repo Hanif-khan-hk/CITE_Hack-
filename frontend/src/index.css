@@ -104,3 +104,19 @@
   body { background: #fff !important; }
   .panel, .ticket { box-shadow: none !important; }
 }
+
+/* ---- Motion & polish layer ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.page-in > * > *, .page-in > * { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.page-in > * > *:nth-child(2) { animation-delay: .06s; } .page-in > * > *:nth-child(3) { animation-delay: .12s; }
+.page-in > * > *:nth-child(4) { animation-delay: .18s; } .page-in > * > *:nth-child(5) { animation-delay: .24s; }
+.panel { transition: transform .18s ease, box-shadow .18s ease; }
+a.panel:hover, .panel-lift:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-ink); }
+@keyframes grow { from { transform: scaleX(0); } }
+.bar-fill { transform-origin: left; animation: grow .9s cubic-bezier(.2,.8,.2,1) both .2s; }
+@keyframes ring { from { stroke-dashoffset: var(--len); } }
+.ring-fill { animation: ring 1.2s cubic-bezier(.2,.8,.2,1) both .2s; }
+@keyframes pulse-dot { 0%,100% { box-shadow: 0 0 0 0 rgb(232 71 28 / .55); } 70% { box-shadow: 0 0 0 9px rgb(232 71 28 / 0); } }
+.pulse-dot { animation: pulse-dot 1.8s infinite; }
+.step-line { background: repeating-linear-gradient(90deg, var(--color-ink) 0 6px, transparent 6px 11px); height: 2px; }
+.step-line-done { background: var(--color-ok); height: 3px; }

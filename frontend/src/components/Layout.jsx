@@ -123,7 +123,7 @@ export default function Layout() {
             <p className="mono">{user?.rollNumber}{user?.semester ? ` · Sem ${user.semester}` : ''}</p>
           </div>
         </aside>
-        <main id="main" className="min-w-0 flex-1 pb-16"><Outlet /></main>
+        <main id="main" key={pathname} className="page-in min-w-0 flex-1 pb-16"><Outlet /></main>
       </div>
     </div>
   );

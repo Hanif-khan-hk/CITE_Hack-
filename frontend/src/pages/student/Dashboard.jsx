@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Check, X, Clock } from 'lucide-react';
+import { Bell, Check, X, Clock, Wallet, BookOpen, CalendarDays, GraduationCap } from 'lucide-react';
 import api from '../../api';
 import { useAuth } from '../../context/AuthContext';
-import { useApi, PageHeader, Loading, ErrorState, Empty, Tag, money, fmtDate, fmtDateTime } from '../../components/ui';
+import { useApi, PageHeader, Loading, ErrorState, Empty, Tag, money, fmtDate, fmtDateTime, Ring, Bar, CountUp } from '../../components/ui';
 
 function Countdown({ to }) {
   const [now, setNow] = useState(Date.now());
@@ -11,6 +11,32 @@ function Countdown({ to }) {
   const ms = Math.max(0, new Date(to) - now);
   const h = Math.floor(ms / 3600000); const m = Math.floor((ms % 3600000) / 60000); const s = Math.floor((ms % 60000) / 1000);
   return <span className="mono">{String(h).padStart(2, '0')}:{String(m).padStart(2, '0')}:{String(s).padStart(2, '0')}</span>;
+}
+
+
+function Journey({ steps }) {
+  const cur = steps.findIndex((s) => !s.done);
+  return (
+    <nav aria-label='Semester progress' className='panel mb-5 p-4 sm:p-5'>
+      <ol className='flex items-start'>
+        {steps.map((s, i) => {
+          const Icon = s.icon; const state = s.done ? 'done' : i === cur ? 'now' : 'later';
+          return (
+            <li key={s.label} className='flex flex-1 items-start last:flex-none'>
+              <Link to={s.to} className='group flex w-20 flex-col items-center text-center sm:w-28'>
+                <span className={`grid h-11 w-11 place-items-center rounded-full border-2 border-ink transition group-hover:-translate-y-0.5 ${state === 'done' ? 'bg-ok text-white' : state === 'now' ? 'pulse-dot bg-signal text-white' : 'bg-card text-muted'}`}>
+                  {state === 'done' ? <Check className='h-5 w-5' /> : <Icon className='h-5 w-5' />}
+                </span>
+                <span className='mt-2 text-xs font-bold sm:text-sm'>{s.label}</span>
+                <span className='mono text-[10px] text-muted sm:text-[11px]'>{s.hint}</span>
+              </Link>
+              {i < steps.length - 1 && <span className={`mt-5 flex-1 ${s.done ? 'step-line-done' : 'step-line'}`} />}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
 }
 
 export default function Dashboard() {
@@ -45,6 +71,12 @@ export default function Dashboard() {
     <>
       <PageHeader kicker={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} title={`Hi, ${user.name.split(' ')[0]}.`}
         sub="Here is everything that decides whether you can register today." />
+      <Journey steps={[
+        { label: 'Pay fee', icon: Wallet, to: '/student/fee', done: paid, hint: paid ? 'Paid' : money(fee?.amount) },
+        { label: 'Register', icon: BookOpen, to: '/student/register', done: regs.items.some((r) => r.status === 'registered'), hint: `${regs.items.filter((r) => r.status === 'registered').length} courses` },
+        { label: 'Date sheet', icon: CalendarDays, to: '/student/datesheet', done: false, hint: 'Exams & quizzes' },
+        { label: 'Results', icon: GraduationCap, to: '/student/results', done: cgpa?.cgpa != null, hint: cgpa?.cgpa != null ? `CGPA ${cgpa.cgpa.toFixed(2)}` : 'Pending' },
+      ]} />
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <section className="panel overflow-hidden">
@@ -73,8 +105,19 @@ export default function Dashboard() {
 
         <div className="grid gap-5">
           <div className="grid grid-cols-2 gap-4">
-            <div className="panel p-4"><p className="kicker">CGPA</p><p className="font-display text-4xl font-extrabold">{cgpa?.cgpa?.toFixed(2) ?? '—'}</p><Link to="/student/results" className="text-xs font-semibold underline">Results →</Link></div>
-            <div className="panel p-4"><p className="kicker">Credits</p><p className="font-display text-4xl font-extrabold">{regs.totalCredits}<span className="text-lg text-muted">/{regs.maxCredits}</span></p><Link to="/student/courses" className="text-xs font-semibold underline">My courses →</Link></div>
+            <Link to="/student/results" className="panel flex flex-col items-center gap-2 p-4">
+              <p className="kicker self-start">CGPA</p>
+              <Ring value={cgpa?.cgpa || 0} max={4} size={104} stroke={10} tone={cgpa?.cgpa >= 3 ? 'var(--color-ok)' : cgpa?.cgpa >= 2 ? 'var(--color-warn)' : 'var(--color-signal)'}>
+                <span><span className="block font-display text-2xl font-extrabold">{cgpa?.cgpa != null ? <CountUp to={cgpa.cgpa} decimals={2} /> : '—'}</span><span className="mono text-[10px] text-muted">of 4.00</span></span>
+              </Ring>
+              <span className="text-xs font-semibold underline">Results →</span>
+            </Link>
+            <Link to="/student/courses" className="panel flex flex-col p-4">
+              <p className="kicker">Credits</p>
+              <p className="mt-auto font-display text-4xl font-extrabold"><CountUp to={regs.totalCredits} /><span className="text-lg text-muted">/{regs.maxCredits}</span></p>
+              <div className="my-3"><Bar value={regs.totalCredits} max={regs.maxCredits} /></div>
+              <span className="text-xs font-semibold underline">My courses →</span>
+            </Link>
           </div>
           <section className="panel">
             <h2 className="flex items-center gap-2 border-b-2 border-ink px-4 py-3 text-lg font-extrabold"><Bell className="h-4 w-4" /> Inbox

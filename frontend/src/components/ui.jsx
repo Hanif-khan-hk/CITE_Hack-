@@ -99,10 +99,46 @@ export function Stat({ label, value, hint, tone }) {
   return (
     <div className="panel p-4">
       <p className="kicker">{label}</p>
-      <p className={`mt-1 font-display text-4xl font-extrabold ${color}`}>{value ?? '—'}</p>
+      <p className={`mt-1 font-display text-4xl font-extrabold ${color}`}>{typeof value === 'number' ? <CountUp to={value} /> : value ?? '—'}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
+}
+
+// Numbers count up on first paint (skipped for reduced-motion users)
+export function CountUp({ to, decimals = 0, ms = 900 }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setV(to); return; }
+    let raf; const t0 = performance.now();
+    const tick = (t) => { const p = Math.min(1, (t - t0) / ms); setV(to * (1 - Math.pow(1 - p, 3))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return <>{decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString('en-US')}</>;
+}
+
+// Animated progress ring (e.g. CGPA out of 4)
+export function Ring({ value, max, size = 120, stroke = 12, tone = 'var(--color-signal)', children }) {
+  const r = (size - stroke) / 2; const len = 2 * Math.PI * r;
+  const off = len * (1 - Math.min(1, Math.max(0, value / max)));
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-hair)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={tone} strokeWidth={stroke} strokeLinecap="round"
+          strokeDasharray={len} strokeDashoffset={off} className="ring-fill" style={{ '--len': len }} />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+    </div>
+  );
+}
+
+// Animated horizontal bar
+export function Bar({ value, max, tone }) {
+  const pct = Math.min(100, (value / Math.max(1, max)) * 100);
+  const bg = tone || (pct >= 100 ? 'bg-signal' : pct >= 75 ? 'bg-warn' : 'bg-ok');
+  return <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-paper"><div className={`bar-fill h-full ${bg}`} style={{ width: `${pct}%` }} /></div>;
 }
 
 // Seat strip: one block per seat (scaled down for big courses), filled = taken
@@ -113,7 +149,7 @@ export function SeatStrip({ total, taken, max = 20 }) {
   return (
     <span className="inline-flex gap-[3px]" aria-label={`${taken} of ${total} seats taken`}>
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className={`h-3 w-1.5 rounded-[1px] ${i < filled ? (taken >= total ? 'bg-signal' : 'bg-ink') : 'border border-ink/40'}`} />
+        <span key={i} className={`h-3 w-1.5 rounded-[1px] ${i < filled ? (taken >= total ? 'bg-signal' : taken / total >= 0.75 ? 'bg-warn' : 'bg-ok') : 'border border-ink/40'}`} />
       ))}
     </span>
   );

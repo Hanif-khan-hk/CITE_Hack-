@@ -65,3 +65,5 @@ Files: src/schema.sql, src/db.js (pg pool: q/one/tx, snake_case->camelCase), src
 
 ## Known bugs / blockers
 - none yet
+
+- UI/UX round 2: page transitions (staggered rise), semester journey stepper on student dashboard, animated CGPA ring + credits bar, count-up stats (admin too), seat strips green/amber/red.
