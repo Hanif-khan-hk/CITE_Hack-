@@ -48,7 +48,8 @@ async function seed() {
     await bulk(c, `INSERT INTO registrations (student_id, course_id, status, created_at)
       SELECT u.id, k.id, x.status, x."createdAt" FROM json_to_recordset($1) AS x("rollNumber" text, "courseCode" text, status text, "createdAt" timestamptz)
       JOIN users u ON u.roll_number = x."rollNumber" JOIN courses k ON k.code = x."courseCode"`,
-    load('registrations').map((r) => ({ ...r, createdAt: shift(r.createdAt) })));
+    // Pre-demo registrations are dated the day before, so "registrations today" on the admin dashboard starts at 0
+    load('registrations').map((r) => ({ ...r, createdAt: new Date(Date.parse(shift(r.createdAt)) - 86400000).toISOString() })));
     // Keep enrolled_count consistent with actual registered rows
     await c.query(`UPDATE courses k SET enrolled_count = (SELECT COUNT(*) FROM registrations r WHERE r.course_id = k.id AND r.status = 'registered')`);
 

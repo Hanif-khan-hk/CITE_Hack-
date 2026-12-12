@@ -91,7 +91,37 @@ export default function Registration() {
           {loading && <span className="mono text-xs text-paper/60">refreshing…</span>}
         </div>
         {courses.items.length === 0 ? <Empty title="No courses match">Try another search.</Empty> : (
-          <div className="scroll-x">
+          <>
+          {/* Phone: one card per course so the action button is always visible (no sideways scrolling) */}
+          <ul className="divide-y-2 divide-dashed divide-hair sm:hidden" aria-label="Courses">
+            {courses.items.map((c) => {
+              const live = seats[c.id];
+              const taken = live ? live.enrolledCount : c.enrolledCount;
+              const total = live ? live.totalSeats : c.totalSeats;
+              const left = total - taken;
+              const mineRow = held[c.id];
+              const flashing = live && Date.now() - live.at < 1500;
+              return (
+                <li key={c.id} className={`p-4 ${flashing ? 'flash' : ''}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="mono text-xs font-bold text-muted">{c.code} · {c.creditHours} cr</p>
+                      <p className="font-semibold leading-snug">{c.title}</p>
+                      {c.waitlistCount > 0 && <p className="mono text-[11px] text-muted">{c.waitlistCount} waiting</p>}
+                    </div>
+                    <span className={`flap shrink-0 ${left === 0 ? 'flap-0' : ''}`} aria-label={left === 0 ? 'Full' : `${left} seats left`}>{left === 0 ? 'FULL' : String(left).padStart(2, '0')}</span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <p className="mono text-xs text-muted">{taken}/{total} taken</p>
+                    {mineRow ? <Tag status={mineRow.status}>{mineRow.status === 'waitlisted' ? `Waitlist #${mineRow.waitlistPosition}` : 'Registered'}</Tag>
+                      : left === 0 ? <button className="btn btn-sm min-h-11 px-4" disabled={!!busy || slotLater} onClick={() => act(c, true)}>{busy === c.id ? '…' : 'Join waitlist'}</button>
+                        : <button className="btn btn-sm btn-signal min-h-11 px-5" disabled={!!busy || slotLater} onClick={() => act(c)}>{busy === c.id ? 'Holding seat…' : 'Register'}</button>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="scroll-x hidden sm:block">
             <table className="tbl">
               <thead><tr><th>Code</th><th>Course</th><th>Cr</th><th>Seats</th><th className="text-right">Left</th><th className="text-right">Action</th></tr></thead>
               <tbody>
@@ -120,6 +150,7 @@ export default function Registration() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
       <Pager page={courses.page} total={courses.total} limit={LIMIT} onPage={setPage} />

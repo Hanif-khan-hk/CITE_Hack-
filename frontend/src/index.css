@@ -71,7 +71,12 @@
   .tbl tr:last-child td { border-bottom: 0; }
   .tbl td.mono, .tbl td .mono { white-space: nowrap; }
   .tbl tbody tr:hover { background: #faf6ec; }
-  .scroll-x { overflow-x: auto; }
+  /* Horizontal scroll with edge shadows that appear only when there is more to see (scroll affordance on phones) */
+  .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch;
+    background: linear-gradient(to right, var(--color-card) 30%, transparent) left / 40px 100% no-repeat local,
+      linear-gradient(to left, var(--color-card) 30%, transparent) right / 40px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .22), transparent) left / 14px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .22), transparent) right / 14px 100% no-repeat scroll; }
 
   /* Ticket (challan) with perforated stub */
   .ticket { position: relative; background: var(--color-card); border: 2px solid var(--color-ink); border-radius: 8px; box-shadow: 5px 5px 0 var(--color-ink); }

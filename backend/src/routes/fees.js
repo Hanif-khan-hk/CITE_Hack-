@@ -56,7 +56,8 @@ admin.get('/challans', auth, requireRole('admin'), async (req, res) => {
   const where = []; const args = [];
   if (req.query.status) { args.push(req.query.status); where.push(`c.status = $${args.length}`); }
   if (req.query.search) { args.push(`%${req.query.search}%`); where.push(`(c.challan_number ILIKE $${args.length} OR u.roll_number ILIKE $${args.length} OR u.name ILIKE $${args.length})`); }
-  const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  where.push("u.roll_number NOT LIKE 'LOAD-%'"); // hide load-test bots
+  const w = `WHERE ${where.join(' AND ')}`;
   const total = (await one(`SELECT COUNT(*)::int n FROM challans c JOIN users u ON u.id = c.student_id ${w}`, args)).n;
   const items = await q(`SELECT c.id, c.challan_number, c.amount, c.status, c.paid_at, c.due_date, c.verification_code, u.name, u.roll_number, u.is_defaulter
     FROM challans c JOIN users u ON u.id = c.student_id ${w} ORDER BY c.id LIMIT ${limit} OFFSET ${offset}`, args);

@@ -55,7 +55,7 @@ export default function Login() {
             Every challan carries a signed code, so fake paper gets caught at the counter.
           </p>
           <ul className="mt-6 grid max-w-lg gap-2 text-sm sm:grid-cols-3">
-            {[['0', 'overbooked seats'], ['50→5', 'load test result'], ['HMAC', 'signed challans']].map(([a, b]) => (
+            {[['0', 'overbooked seats'], ['50→5', 'load test result'], ['22/22', 'fake-challan checks']].map(([a, b]) => (
               <li key={b} className="panel-flat p-3"><p className="font-display text-2xl font-extrabold">{a}</p><p className="text-xs text-muted">{b}</p></li>
             ))}
           </ul>

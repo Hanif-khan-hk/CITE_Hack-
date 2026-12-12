@@ -67,7 +67,7 @@ export default function Fee() {
               <p className="kicker">Verification code</p>
               <p className="mono rounded border-2 border-ink bg-card px-3 py-1.5 text-lg font-bold tracking-widest">{ch.verificationCode}</p>
               {ch.qr && <img src={ch.qr} alt="QR code that opens the Verify Challan page for this challan" className="h-36 w-36 rounded border-2 border-ink bg-white p-1" />}
-              <p className="text-[11px] text-muted">Scan to verify. The code is an HMAC signature — it can’t be guessed or copied onto another slip.</p>
+              <p className="text-[11px] text-muted">Scan to verify. The code is issued by the server at payment and checked against university records — a forged slip can’t carry a valid one.</p>
             </>
           ) : ch.status === 'generated' ? (
             <>
@@ -89,7 +89,7 @@ export default function Fee() {
       <div className="mt-6 grid gap-4 text-sm sm:grid-cols-3">
         {[['Unique number', 'A UNIQUE index in the database means no two challans can ever share a number.'],
           ['Pay once, only once', 'Payment is one conditional update: WHERE status = generated. A double click or refresh finds nothing left to update.'],
-          ['Fraud-proof code', 'The code signs number + roll no + amount + paid time. Changing any of them breaks it.']].map(([t, b]) => (
+          ['Fraud-proof code', 'Each paid challan gets a server-issued code (new payments are HMAC-signed). The public verifier flags wrong codes and unknown numbers instantly.']].map(([t, b]) => (
           <div key={t} className="panel-flat p-4"><p className="font-bold">{t}</p><p className="mt-1 text-muted">{b}</p></div>
         ))}
       </div>
