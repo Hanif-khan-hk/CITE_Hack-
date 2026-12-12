@@ -25,6 +25,11 @@ Files: src/db.js (schema), src/seed.js, src/middleware.js (auth, requireRole, li
 - B5 registration (atomic seat update + waitlist + drop promotion + slot check) → routes/registrations.js, GET /courses with 5s cache
 - B6 exams + datesheet, B7 results/CGPA, B8 admin, B9 loadtest script
 
+## DEPLOY EARLY (team decision)
+- Deploy as soon as a first working version exists, then redeploy after each feature — do not leave it for the end.
+- Plan: backend → Render (Web Service, root `backend`, build `npm install`, start `npm start`; auto-seeds empty DB; env JWT_SECRET). Frontend → Vercel (root `frontend`, env `VITE_API_URL=<render-url>/api`).
+- Status: NOT deployed yet. Put live URLs here once deployed.
+
 ## Notes
 - Seed: FA23-BCS-008 has a future slot (demo of staggered slots). CS-498 = 3 seats, CS-499 = 5 seats. Students 001–008 pre-registered in CS-301/302/303 (10 cr).
 - Date sheet clash in seed: CS-305 & CS-306 both in room A-103 on same day overlapping.
