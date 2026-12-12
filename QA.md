@@ -1,6 +1,6 @@
 # QA / TESTING GUIDE (Member 3)
 
-Read first: [API.md](API.md) and your tasks T1–T7 in [TASKS.md](TASKS.md).
+Read first: [PROBLEM.md](PROBLEM.md) (official spec), [API.md](API.md) and your tasks T1–T7 in [TASKS.md](TASKS.md).
 You own: `backend/tests/`, `README.md`, `screenshots/`, final ZIP. `git pull` often.
 
 ## 1. Backend structure (so your tests can import it)
@@ -60,4 +60,4 @@ Exams: room clash, student clash, refresh mid-exam, late submit, unregistered ex
 - ZIP: `TeamID_UniversityChaos.zip` with backend/, frontend/, screenshots/, .env.example, README.md — **no node_modules, no .db file**.
 
 ## 7. Prompt for your AI assistant
-> I am the QA member in a hackathon. Read QA.md, API.md and TASKS.md in this repo. Write Jest + Supertest tests in `backend/tests/` following QA.md exactly. Commit and push to main after each test file, and tick the box in QA.md.
+> I am the QA member in a hackathon. Read PROBLEM.md, QA.md, API.md and TASKS.md in this repo. Write Jest + Supertest tests in `backend/tests/` following QA.md exactly. Commit and push to main after each test file, and tick the box in QA.md.

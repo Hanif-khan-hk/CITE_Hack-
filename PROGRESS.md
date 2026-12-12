@@ -1,10 +1,10 @@
 # PROGRESS / HANDOFF
 
-> For anyone (or any new Claude session) continuing: read this file first, then TASKS.md, API.md, FRONTEND.md, QA.md.
+> For anyone (or any new Claude session) continuing: read this file first, then PROBLEM.md, TASKS.md, API.md, FRONTEND.md, QA.md.
 > Update this file after every meaningful push: what's done, what's next, known bugs.
 
 ## Context
-- Hackathon: CITE 2026 Web Competition — "University Chaos" (Smart Registration & Fee Portal). Full spec PDF: D:\Desktop\CITE_2026_Web_Competition.pdf
+- Hackathon: CITE 2026 Web Competition — "University Chaos" (Smart Registration & Fee Portal). Full spec: PROBLEM.md (text) + docs/CITE_2026_Web_Competition.pdf
 - Team: Backend (repo owner, working with Claude), Frontend, Tester. Time: 2 hours.
 - Stack: React+Vite+Tailwind / Node+Express / PostgreSQL on Supabase (pg) / JWT / Jest+Supertest. Hosting: Vercel.
 - Push directly to `main`. No AI co-author lines in commits.

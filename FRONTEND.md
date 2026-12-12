@@ -1,6 +1,6 @@
 # FRONTEND GUIDE (Member 2)
 
-Read first: [API.md](API.md) (all endpoints + response shapes) and your tasks F1–F9 in [TASKS.md](TASKS.md).
+Read first: [PROBLEM.md](PROBLEM.md) (official spec), [API.md](API.md) (all endpoints + response shapes) and your tasks F1–F9 in [TASKS.md](TASKS.md).
 Work ONLY inside `frontend/`. `git pull` often — backend pushes routes as they finish.
 
 ## 1. Setup (run once)
@@ -70,4 +70,4 @@ Backend URL may not work for the first ~30 min. Build pages with dummy data matc
 | Student (unpaid) | `FA23-BCS-009`, `FA23-BCS-010` (010 = defaulter) | student123 |
 
 ## 8. Prompt for your AI assistant
-> I am the frontend dev in a hackathon. Read FRONTEND.md, API.md and TASKS.md in this repo. Build the React app in `frontend/` following them exactly. Do tasks F1→F9 in order, commit and push to main after each task, and tick the box in TASKS.md.
+> I am the frontend dev in a hackathon. Read PROBLEM.md, FRONTEND.md, API.md and TASKS.md in this repo. Build the React app in `frontend/` following them exactly. Do tasks F1→F9 in order, commit and push to main after each task, and tick the box in TASKS.md.
