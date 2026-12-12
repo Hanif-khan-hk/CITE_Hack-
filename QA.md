@@ -36,7 +36,7 @@ const login = async (id, pw) => (await request(app).post('/api/auth/login').send
 
 ## 3. Seed data to rely on
 - Admin `ADMIN-01`/admin123, Teacher `TCH-01`/teacher123
-- Students `FA23-BCS-001`…`008` (fee paid), `009`, `010` (unpaid; 010 = defaulter), password student123
+- Students `FA23-BCS-001`…`008` (fee paid; **008 has a future registration slot → gets "Your slot starts at…"**; 001–008 already registered in CS-301/302/303 = 10 credits), `009`, `010` (unpaid; 010 = defaulter), password student123
 - Course `CS-499` has 5 seats (load test), `CS-498` has 3 seats
 - Registration window is OPEN; 6 exams in date sheet with 1 clash; 1 MCQ exam (10 questions) open now
 
