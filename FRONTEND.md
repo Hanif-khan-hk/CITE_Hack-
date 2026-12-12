@@ -58,7 +58,14 @@ Every error from backend is `{ error: "message" }` → show it with `toast.error
 - Results: show grading scale table (from API `scale`).
 - Mobile: test at 375px width.
 
-## 6. Until backend is ready
+## 6. Deploy (Vercel)
+Create `frontend/vercel.json` so page refresh on /student/... works with react-router:
+```json
+{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+```
+Vercel project: Root Directory `frontend`, Framework Vite, env `VITE_API_URL=<backend-url>/api` (see PROGRESS.md for the live backend URL).
+
+## 6b. Until backend is ready
 Backend URL may not work for the first ~30 min. Build pages with dummy data matching API.md shapes, then swap to `api.get(...)`.
 
 ## 7. Demo accounts (official dataset, loaded by `npm run seed`)
